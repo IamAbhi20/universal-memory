@@ -4,52 +4,35 @@
 
 - **Project:** UniversalMemory — Android-first, local-first personal memory and retrieval.
 - **Repository:** https://github.com/IamAbhi20/universal-memory
-- **Branch / HEAD:** `main` / `e8b78e21ac9cb2179b218f755180e9b77ea4f1b2` (`chore: establish UniversalMemory project foundation`).
-- **Milestone:** M0 foundation is present; next is M1 Domain foundation.
-- **Git state at this checkpoint:** nothing staged. Modified: `AGENTS.md`, `docs/decisions/0004-encrypted-cloud-sync-boundary.md`. Untracked: `docs/ENGINEERING_WORKFLOW.md`, `docs/PRODUCT_VISION.md`, `docs/PROJECT_STATUS.md`, `docs/ROADMAP.md`, `docs/handoffs/CURRENT_HANDOFF.md`. No application source or Gradle/Xcode configuration is changed.
-- **Session work:** addressed Antigravity continuity-doc findings in the two modified files and three product/status/roadmap/handoff documents; clarified cloud candidates in ADR 0004 without changing its proposed status or boundary. No application build or test was run in this session.
+- **Branch / HEAD:** `main` / `3dee30e` (`docs: strengthen project continuity guidance`) at the start of this task; this M1 documentation work is uncommitted.
+- **Milestone:** M1 Domain foundation documentation complete and ready for independent review. M2 has not started.
+- **Git state:** no staged changes at inspection. This task adds `docs/domain/` and modifies `docs/PROJECT_STATUS.md`, `docs/ROADMAP.md`, and this handoff. No application source, Gradle, Xcode, dependency, or skill files are changed.
 
-## Project state and toolchain
+## Completed in this session
 
-The repository has native Kotlin/Jetpack Compose Android UI, native Swift/SwiftUI iOS UI, and a KMP shared module whose current API is only `GreetingKt.applicationGreeting()`. It is not a product domain API. Android uses the configured JetBrains Compose dependencies in `:androidApp`; `:shared` has no Compose plugin or shared Compose UI dependency. Android device-test configuration exists, but no device-test files currently exist.
+- Read repository instructions, product/architecture docs, ADRs, spikes, and the requested domain, TDD, review, and agent-writing guidance.
+- Created the M1 glossary, conceptual domain model, invariant catalogue, accepted D001–D014 decision index, three independent lifecycle state machines, six main acceptance scenarios, 15 additional acceptance tests, open-question register, and technical validation register.
+- Corrected all eight Antigravity findings: per-Artifact deletion epochs, HISTORICAL Capture state, post-purge DedupGeneration/incarnation rules, complete entity/cardinality model, equal-version extraction convergence, alias worker fencing/manual retry, annotation conflict lifecycle, and PARTIAL-result preservation.
+- Marked M1 documentation complete while preserving the distinction between specification, implementation, and technical validation. M1 remains awaiting second independent review.
 
-Configured baseline: Kotlin 2.5.0, Gradle 9.9.3, AGP 9.3.1, compile SDK 37 (minor API level 1), min SDK 24, JVM target 11.
+## Current foundation and constraints
 
-Earlier sessions reported successful `./gradlew projects`, `:shared:allTests`, `:androidApp:assembleDebug`, `:shared:linkDebugFrameworkIosSimulatorArm64`, and an Xcode app build using a generic iOS Simulator destination with code signing disabled. The original command outputs are not archived in the repository, so this handoff does not independently verify those reports. The iOS app has not been recorded as launched in Simulator. No Xcode/Simulator runtime behavior is verified here. `git diff --check` does not inspect untracked files; separate no-index checks are needed for untracked documentation.
+The application remains the minimal native Android Compose, native iOS SwiftUI, and KMP greeting foundation. `GreetingKt.applicationGreeting()` is not a product domain API. No archive, persistence, extraction, search, sync, encryption, key management, or cloud implementation exists.
 
-Android ID/namespace remains `com.example.universal_memory_application`. iOS `Config.xcconfig` still sets `com.example.universal_memory_application.Universalmemoryapplication$(TEAM_ID)`, with `TEAM_ID` blank. Do not choose replacement identifiers without the owner.
+Accepted domain decisions D001–D014 are indexed in [domain decisions](../domain/decisions/README.md). The specification preserves independent Capture, OriginalArtifact, ExtractedContent, MemoryMembership, annotation, deletion, extraction, deduplication, alias, and tombstone semantics. It does not select a database schema, provider, crypto algorithm beyond the accepted keyed-fingerprint behavior, or implementation module layout.
 
-## Accepted constraints
+## M1 review entry points
 
-- Android Compose and iOS SwiftUI are native platform UI; KMP shares domain/business logic, not UI.
-- Local-first use and offline archive access are core direction; account and cloud are optional.
-- Preserve original evidence and provenance; use authorized capture paths only. No Accessibility Service or notification scraping as capture workarounds, and no claims of silent access to private app content.
-- Treat archive content and derived data as sensitive. External AI transfer requires explicit, informed consent with information, recipient, and purpose disclosed. Never overstate provider confidentiality or end-to-end encryption.
+1. Read [the glossary](../domain/GLOSSARY.md), [domain model](../domain/DOMAIN_MODEL.md), and [invariants](../domain/DOMAIN_INVARIANTS.md).
+2. Review the accepted [D001–D014 records](../domain/decisions/README.md) against the owner-supplied decisions.
+3. Review [Capture](../domain/state-machines/CAPTURE.md), [OriginalArtifact](../domain/state-machines/ORIGINAL_ARTIFACT.md), and [ExtractionJob](../domain/state-machines/EXTRACTION_JOB.md).
+4. Review [acceptance scenarios](../domain/acceptance-scenarios/README.md), [open questions](../domain/OPEN_QUESTIONS.md), and the [validation register](../domain/VALIDATION_REGISTER.md).
+5. Use the existing [architecture docs](../architecture/), ADRs, and [engineering workflow](../ENGINEERING_WORKFLOW.md) as context. M2 work must not begin until review and owner decisions resolve the questions that affect correctness.
 
-These accepted constraints are in [AGENTS.md](../../AGENTS.md) and accepted ADRs. SQLCipher, Android Keystore/Apple Keychain key design, cloud provider/protocol, recovery, deletion details, and telemetry specifics remain proposed or require validation; ADR 0004 remains proposed. The [technical spikes](../spikes/) have no recorded evidence and are marked not run.
+## Open decisions and validation
 
-## M1 kickoff
+Product decisions remain open for membership audit history, annotation conflict behavior, undo/retention duration, purge coverage, similarity thresholds, and MVP scenarios. Technical validation remains open for SQLCipher/blob boundaries, keyed fingerprint derivation/rotation, cross-device reconciliation, deletion epochs, restore, blob GC, extraction fencing, FTS deletion, annotation conflicts, result convergence, similarity privacy/performance, and filesystem/SQLCipher crash recovery. All register entries are **NOT VALIDATED**.
 
-A proposed glossary location is `docs/domain/GLOSSARY.md`; it does not exist yet. First settle scenarios and terms before creating it or a domain model. Questions to resolve with the owner:
+## Immediate next action
 
-1. What is one Archive Item: a single captured artifact, a user-curated record that can contain multiple artifacts, or something else?
-2. Which source/provenance facts are required at capture, which are optional, and which must remain immutable?
-3. How should original evidence, normalized content, extracted text/metadata, and later reprocessing relate?
-4. Which extraction outcomes must be represented (success, partial, unsupported, retryable/permanent failure), and what can the user do next?
-5. What duplicate/recapture behavior is expected, and what are the first representative Capture → Find → Retrieve tasks?
-6. What evidence and usability method will establish retrieval and capture reliability targets without collecting private content for analytics?
-
-Do not preselect persistence schema, module decomposition, package names, duplicate policy, or unresolved field semantics.
-
-## Open owner decisions vs. validation questions
-
-**Owner decisions:** whether/when optional cloud backup or sync should enter product scope; whether to offer any external-AI use case; final Android application ID and iOS bundle identifier; which MVP scenarios define acceptable product behavior. No vendor/provider or release identifier is selected here.
-
-**Technical validation:** independent SQLCipher KMP compatibility and platform key-wrapping/recovery spikes; local export/restore and lifecycle/deletion guarantees; sensitive derived-data handling; sync threat model/provider-visible metadata/conflicts if sync is approved. See ADRs 0003, 0004, 0006, 0007 and [spikes](../spikes/).
-
-## Resume instructions
-
-1. Read [AGENTS.md](../../AGENTS.md), this handoff, [Product Vision](../PRODUCT_VISION.md), [Project Status](../PROJECT_STATUS.md), [Roadmap](../ROADMAP.md), and [Engineering Workflow](../ENGINEERING_WORKFLOW.md).
-2. Inspect current Git state and source/configuration before relying on this snapshot.
-3. Start M1 with the questions above and record agreed terms in the proposed glossary location; keep undecided items open.
-4. Treat accepted ADRs as constraints and proposed ADRs as proposals. Follow the workflow and owner-approval rules; do not stage, commit, push, or perform destructive Git actions without explicit authorization.
+Send the complete M1 specification to Antigravity for an independent read-only review focused on D001–D014 coverage, cardinalities, lifecycle guards, deletion/alias precedence, acceptance-test completeness, and contradictions with existing ADRs. Do not implement application code or start M2 spikes until that review and owner decisions are complete.

@@ -14,6 +14,8 @@ This roadmap is milestone-based and has no calendar deadlines. [Product Vision](
 
 ## M1 — Domain foundation
 
+**Status:** Documentation complete; ready for independent review. Application implementation and technical validation remain out of scope.
+
 - **Objective:** Define a small, testable language and behavior model for capture-to-retrieval.
 - **Scope:** Archive item, source/provenance, capture input, extraction result/status, classification, and retrieval criteria as user-facing concepts.
 - **Dependencies:** Product Vision and human agreement on domain terms and MVP scenarios.
