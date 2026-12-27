@@ -12,7 +12,7 @@ Use legitimate, user-authorized capture mechanisms. Never silently scrape privat
 - `commonMain` contains platform-neutral domain models, policies, use cases, and repository interfaces. It does not depend on platform APIs, UI, concrete storage, or platform security.
 - `androidMain` and `iosMain` contain platform adapters required by shared interfaces. Native app modules own UI, lifecycle, permissions, capture and OS integration.
 - Dependency direction is inward: platform and infrastructure adapters implement shared interfaces; domain code does not depend on adapters. UI uses application-facing interfaces, not concrete storage.
-- Local persistence is authoritative. SQLCipher is the intended encrypted database approach; Android Keystore and Apple Keychain provide platform-specific key storage. Optional cloud backup and sync must preserve confidentiality; private archive content is not silently decrypted server-side.
+- Local persistence is authoritative. SQLCipher is the intended encrypted database approach. Android Keystore and Apple Keychain are the intended platform-specific key-storage mechanisms, subject to technical validation; this does not mean the key hierarchy or recovery design is validated. Optional cloud backup and sync must preserve confidentiality; private archive content is not silently decrypted server-side.
 - Keep structure and dependencies proportionate to demonstrated needs. Record consequential architectural decisions as ADRs. Unresolved implementation details remain explicitly undecided until validated.
 
 ## Security and privacy
@@ -45,8 +45,10 @@ Do not initialize Git, create branches or worktrees, commit, push, publish, inst
 
 Follow: inspect → plan → implement only when authorized → verify → review → report. This constitution and the user’s instructions take precedence over generic installed skills. Skills are optional guidance; omit any skill step that conflicts with higher-priority instructions, including mandatory delegation, Git operations, installs, or approval gates. Do not delegate unless explicitly requested.
 
-## Architecture references
+## Project knowledge references
 
-Read [the system overview](docs/architecture/overview.md) for the proposed system shape. Consult the focused architecture documents for module boundaries, persistence, keys, lifecycle, sync, privacy, and testing. ADR status distinguishes accepted constraints from proposals awaiting validation and open questions; spike documents record evidence or explicitly state that no spike has run.
+[docs/PRODUCT_VISION.md](docs/PRODUCT_VISION.md) is the canonical product vision; [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) is the canonical implementation status; [docs/ROADMAP.md](docs/ROADMAP.md) is the canonical roadmap; [docs/ENGINEERING_WORKFLOW.md](docs/ENGINEERING_WORKFLOW.md) is the canonical agent and contributor workflow. [docs/decisions/](docs/decisions/) contains authoritative architectural decisions, with proposed decisions clearly marked. [docs/handoffs/CURRENT_HANDOFF.md](docs/handoffs/CURRENT_HANDOFF.md) is the latest session checkpoint; re-verify its branch, commit, and implementation claims before relying on them.
 
-The template [README.md](README.md) may describe generated project defaults. Where it suggests shared Compose UI, the native UI constraint in this constitution and architecture documents governs.
+Read [the system overview](docs/architecture/overview.md) for the proposed system shape. Consult focused architecture documents for module boundaries, persistence, keys, lifecycle, sync, privacy, and testing. Spike documents record evidence or explicitly state that no spike has run.
+
+[README.md](README.md) summarizes the current native Android Compose, native iOS SwiftUI, and shared KMP domain-only foundation.
