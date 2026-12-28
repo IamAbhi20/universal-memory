@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <permission
+        android:name="com.example.universal_memory_application.permission.PUBLICATION_WORKER"
+        android:protectionLevel="signature" />
+    <application>
+        <service
+            android:name="com.example.universal_memory_application.persistence.PublicationWorkerService"
+            android:exported="true"
+            android:permission="com.example.universal_memory_application.permission.PUBLICATION_WORKER"
+            android:process=":publication_worker_a" />
+        <service
+            android:name="com.example.universal_memory_application.persistence.PublicationWorkerBService"
+            android:exported="true"
+            android:permission="com.example.universal_memory_application.permission.PUBLICATION_WORKER"
+            android:process=":publication_worker_b" />
+    </application>
+</manifest>

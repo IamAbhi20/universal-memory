@@ -25,3 +25,31 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## SQLCipher Community Edition (Android)
+
+UniversalMemory uses the Community Edition artifact
+`net.zetetic:sqlcipher-android:4.22.0@aar` for the Android encrypted database
+foundation. The artifact is distributed under Zetetic's Community Edition
+BSD-style license. The applicable license text and attribution requirements are
+published by Zetetic at:
+
+https://www.zetetic.net/sqlcipher/license/
+
+The 4.22.0 Community Android package uses LibTomCrypt 1.18.2 as its default
+cryptographic provider. The applicable LibTomCrypt notice is available at:
+
+https://github.com/libtom/libtomcrypt/blob/develop/LICENSE
+
+The Community Edition AAR, rather than a Commercial or Enterprise package, is
+the dependency resolved by this project. SQLite and SQLite Android Bindings are
+public-domain components used by the package; their notices are available from
+the SQLCipher notice page above. This section records only components confirmed
+for the resolved Android Community artifact, not the vendor's unrelated platform
+or commercial-package notices.
+
+**Pre-release legal/notice verification required:** Before Play Store or public
+distribution, confirm whether full BSD-style license texts and copyright notices
+for SQLCipher Community Edition 4.22.0 and LibTomCrypt 1.18.2 (along with any
+applicable transitive native/runtime library notices) must be embedded inside
+the application and/or tracked notice file rather than linked by URL alone.

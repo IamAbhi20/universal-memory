@@ -2,6 +2,17 @@
 
 Every item below is **NOT VALIDATED**. Accepted domain decisions define behavior; these experiments are required before M2 implementation or any security claim. Each row records why proof is needed, the risk, a proposed experiment, and dependencies.
 
+SCRUM-5 Android encrypted database foundation evidence (verified separately by layer):
+- **Runtime (archived XML):** Xiaomi `M2101K6P` (Android 12, `PAGE_SIZE=4096`) passed the latest **38-test** instrumentation suite (`35` passed, `3` expected hard-link capability skips, `0` failures, `0` errors). See [SCRUM-5 evidence archive](../validation/evidence/SCRUM-5/README.md) and [SQLCipher compatibility spike](../spikes/sqlcipher-kmp-compatibility.md).
+- **ELF `PT_LOAD` alignment:** All **8/8** native libraries (`libsqlcipher.so`, `libandroidx.graphics.path.so` across `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`) are aligned to `0x4000` (16 KB) in both debug and release APKs.
+- **APK ZIP alignment:** Both debug and release APKs passed `zipalign -c -P 16 -v 4` (`exit 0`). Release APK DEX and manifest are isolated from debug worker code/credentials.
+- **Still open / NOT VALIDATED:**
+  - Fresh 38-test XML reports for **Pixel 8a** (4 KB; previous 33-test run reported 30 passed, 3 skipped, 0 failures) and **Pixel 10 Pro AVD** (ARM64, API 36, `PAGE_SIZE=16384`; previous 33-test run reported 30 passed, 3 skipped, 0 failures).
+  - **iOS SQLCipher interoperability**.
+  - **Android Keystore key wrapping** and recovery design.
+  - **Staging reconciliation and full crash-recovery API** (adapter currently fails closed on interrupted staging / orphaned sidecars).
+  - **Power-loss durability guarantees** (file/directory `fsync` is exercised, not hardware power-loss tested).
+
 | Item | Why / risk | Experiment or spike | Dependencies |
 |---|---|---|---|
 | SQLCipher + encrypted blob integration | External blobs are not encrypted by SQLCipher; boundary mistakes expose evidence | Disposable Android/iOS proof of concept with encrypted DB, staged/promoted blobs, crash recovery | ADR 0003; M2 SQLCipher spike |

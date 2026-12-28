@@ -36,6 +36,10 @@ kotlin {
         }
     }
     sourceSets {
+        getByName("androidMain").dependencies {
+            implementation(libs.sqlcipher.android)
+            implementation(libs.androidx.sqlite)
+        }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }

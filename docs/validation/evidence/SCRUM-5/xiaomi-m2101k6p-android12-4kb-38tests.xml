@@ -1,0 +1,75 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="38" failures="0" errors="0" skipped="3" time="35.463" timestamp="2026-12-28T23:18:04" hostname="localhost">
+  <testsuite name="com.example.universal_memory_application.SharedCommonTest" tests="1" failures="0" errors="0" skipped="0" time="0.027" timestamp="2026-12-28T23:18:04" hostname="localhost">
+    <properties>
+      <property name="device" value="M2101K6P - 12" />
+      <property name="flavor" value="" />
+      <property name="project" value=":shared" />
+    </properties>
+    <testcase name="applicationGreetingReturnsWelcomeMessage" classname="com.example.universal_memory_application.SharedCommonTest" time="0.027" />
+  </testsuite>
+  <testsuite name="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" tests="22" failures="0" errors="0" skipped="0" time="22.032" timestamp="2026-12-28T23:18:04" hostname="localhost">
+    <properties>
+      <property name="device" value="M2101K6P - 12" />
+      <property name="flavor" value="" />
+      <property name="project" value=":shared" />
+    </properties>
+    <testcase name="transactionRollbackLeavesPreviousValue" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="1.336" />
+    <testcase name="existingDatabaseCollisionPreservesBytesAndContents" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="1.986" />
+    <testcase name="truncatedDatabaseFailsWithoutReplacement" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="2.648" />
+    <testcase name="corruptedDatabaseFailsWithoutRecreation" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="2.031" />
+    <testcase name="unavailableKeyDoesNotTouchExistingPath" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="0.008" />
+    <testcase name="concurrentCreatorsProduceOneWinner" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="1.335" />
+    <testcase name="diagnosticNeverExposesAbsoluteDatabasePathsOrNames" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="0.624" />
+    <testcase name="stagedDatabaseUsesDeleteJournalMode" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="1.315" />
+    <testcase name="creationLockFailureClearsSuppliedKey" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="0.002" />
+    <testcase name="openExistingRejectsOrphanedDatabaseSidecars" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="0.001" />
+    <testcase name="schemaInitializationFailureClosesAndCleansStagingArtifacts" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="0.032" />
+    <testcase name="directorySyncFailurePreservesPublishedDestination" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="1.328" />
+    <testcase name="createWriteReadAndReopenWithCorrectKey" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="1.989" />
+    <testcase name="failedOpenPreservesMainFileAndSidecars" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="2.065" />
+    <testcase name="stagingFileSyncFailureDoesNotPublishDatabase" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="0.679" />
+    <testcase name="genericPublicationIoFailureIsNotClassifiedAsUnsupported" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="0.694" />
+    <testcase name="interruptedStagingIsDetected" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="0.001" />
+    <testcase name="wrongKeyDoesNotCreateReplacement" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="1.96" />
+    <testcase name="invalidDatabaseNamesAreRejectedBeforePathResolutionAndClearKeys" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="0.003" />
+    <testcase name="reopenFailurePreservesPublishedDestination" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="1.299" />
+    <testcase name="existingSidecarCollisionPreservesOpaqueArtifact" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="0.005" />
+    <testcase name="unsupportedAtomicPublicationFailsClosed" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="0.691" />
+  </testsuite>
+  <testsuite name="com.example.universal_memory_application.persistence.SqlCipherHardLinkPublicationInstrumentedTest" tests="10" failures="0" errors="0" skipped="3" time="0.111" timestamp="2026-12-28T23:18:04" hostname="localhost">
+    <properties>
+      <property name="device" value="M2101K6P - 12" />
+      <property name="flavor" value="" />
+      <property name="project" value=":shared" />
+    </properties>
+    <testcase name="filesMoveAtomicMovePublishesOrReportsExactFailure" classname="com.example.universal_memory_application.persistence.SqlCipherHardLinkPublicationInstrumentedTest" time="0.033" />
+    <testcase name="osRenamePublishesAndRecordsExistingDestinationBehavior" classname="com.example.universal_memory_application.persistence.SqlCipherHardLinkPublicationInstrumentedTest" time="0.007" />
+    <testcase name="filesystemIdentityAndPermissionsAreRecordedWithoutLoggingPaths" classname="com.example.universal_memory_application.persistence.SqlCipherHardLinkPublicationInstrumentedTest" time="0.008" />
+    <testcase name="fileAndDirectorySyncOutcomesAreRecordedWithoutClaimingPowerLossDurability" classname="com.example.universal_memory_application.persistence.SqlCipherHardLinkPublicationInstrumentedTest" time="0.031" />
+    <testcase name="concurrentRenameCreatorsHaveOneWinnerWhenUsingProcessMutex" classname="com.example.universal_memory_application.persistence.SqlCipherHardLinkPublicationInstrumentedTest" time="0.009" />
+    <testcase name="concurrentHardLinksYieldOneWinnerAndOneExistConflict" classname="com.example.universal_memory_application.persistence.SqlCipherHardLinkPublicationInstrumentedTest" time="0.015">
+      <skipped />
+    </testcase>
+    <testcase name="hardLinkIsAtomicNoReplaceAndSurvivesStagingUnlink" classname="com.example.universal_memory_application.persistence.SqlCipherHardLinkPublicationInstrumentedTest" time="0.002">
+      <skipped />
+    </testcase>
+    <testcase name="filesMoveAtomicMoveExistingDestinationOutcomeIsRecorded" classname="com.example.universal_memory_application.persistence.SqlCipherHardLinkPublicationInstrumentedTest" time="0.002" />
+    <testcase name="interruptedPublicationStatesNeverReplaceDestination" classname="com.example.universal_memory_application.persistence.SqlCipherHardLinkPublicationInstrumentedTest" time="0.002" />
+    <testcase name="sqlCipherDatabaseCanBePublishedByHardLinkAndReopened" classname="com.example.universal_memory_application.persistence.SqlCipherHardLinkPublicationInstrumentedTest" time="0.002">
+      <skipped />
+    </testcase>
+  </testsuite>
+  <testsuite name="com.example.universal_memory_application.persistence.SqlCipherPublicationProcessInstrumentedTest" tests="5" failures="0" errors="0" skipped="0" time="10.607" timestamp="2026-12-28T23:18:04" hostname="localhost">
+    <properties>
+      <property name="device" value="M2101K6P - 12" />
+      <property name="flavor" value="" />
+      <property name="project" value=":shared" />
+    </properties>
+    <testcase name="processDeathAfterAtomicPublicationLeavesDatabaseOpenable" classname="com.example.universal_memory_application.persistence.SqlCipherPublicationProcessInstrumentedTest" time="1.795" />
+    <testcase name="differentDatabasesCanBeCreatedConcurrentlyAcrossProcesses" classname="com.example.universal_memory_application.persistence.SqlCipherPublicationProcessInstrumentedTest" time="3.64" />
+    <testcase name="independentProcessesCoordinateSameDatabaseCreation" classname="com.example.universal_memory_application.persistence.SqlCipherPublicationProcessInstrumentedTest" time="2.6" />
+    <testcase name="concurrentStartCreateBinderCallsCannotReplaceAnActiveRun" classname="com.example.universal_memory_application.persistence.SqlCipherPublicationProcessInstrumentedTest" time="1.528" />
+    <testcase name="processDeathBeforePublicationLeavesStagingAndFailsClosed" classname="com.example.universal_memory_application.persistence.SqlCipherPublicationProcessInstrumentedTest" time="1.044" />
+  </testsuite>
+</testsuites>
