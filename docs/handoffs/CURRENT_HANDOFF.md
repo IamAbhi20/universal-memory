@@ -13,7 +13,7 @@
 - The second Antigravity review returned APPROVE, and the owner decided to proceed to M2, on 27 December 2026. The report is not archived and the reviewed commit is not recorded. See [the M1 approval record](../validation/evidence/M1/README.md).
 - The owner requires `minSdk` 24 to be preserved.
 - M2 was explicitly authorized. The separate SCRUM-5 implementation authorization date is **Not recorded**.
-- Completion of the required human security review for SCRUM-5 is **Not recorded**. Do not describe it as complete.
+- The independent Antigravity security review for SCRUM-5/SCRUM-6 is **Pending**. No report or verdict is recorded; do not describe it as complete.
 - On 29 December 2026 the owner limited SCRUM-6 to [the current scope](../issues/scrum-6-migration-recovery-design.md), approved [ADR 0008](../decisions/0008-migration-snapshot-receipt-and-recovery.md) as a design baseline, and accepted skipping API 24/25 runtime verification.
 
 ## Current implementation
@@ -28,7 +28,7 @@
 
 - [Android API 24/25 compatibility](../issues/android-api-24-25-persistence-compatibility.md): fix implemented, never run on API 24 or 25. Accepted gap, not a pass.
 - Migration orchestration, snapshots, receipts and recovery: deferred. ADR 0008 lists what to resolve first, including the unselected key hierarchy.
-- Human security review of SCRUM-5, the API 24/25 fix and SCRUM-6: outstanding.
+- Independent Antigravity security review of SCRUM-5, the API 24/25 fix and SCRUM-6: pending; run read-only against the exact implementation commit and record an AI assessment plus owner disposition.
 - A fresh report for Pixel 8a.
 - iOS SQLCipher interoperability.
 - [Key wrapping and recovery spike](../spikes/key-wrapping-and-recovery.md): not run.
@@ -39,4 +39,4 @@ ADR 0003 remains Proposed. Android adapter evidence does not validate iOS, produ
 
 ## Immediate next action
 
-Arrange an independent human security review of the exact SCRUM-5/SCRUM-6 commit `5e623c874388bdf63d7c444922213fd01de4d54e`. Follow the fixed-commit procedure in the [review package](../security/scrum-5-6-review/README.md); the reviewer must read the SCRUM-5 persistence code in full as well as the SCRUM-6 diff. The review package is not an approval, and no human sign-off is recorded. API 24/25 runtime verification remains an accepted, explicitly untested gap. F12 needs an owner decision. The key-wrapping and recovery spike follows; ADR 0008 depends on SCRUM-7's design.
+Run the independent Antigravity security review of the exact SCRUM-5/SCRUM-6 implementation commit `5e623c874388bdf63d7c444922213fd01de4d54e`. Follow the read-only fixed-commit procedure in the [review package](../security/scrum-5-6-review/README.md); Antigravity must read the SCRUM-5 persistence code in full as well as the SCRUM-6 diff. Record its report as an AI assessment, then have the owner disposition findings and explicitly accept or reject residual risks. No review report or verdict is recorded yet; do not call this human sign-off or certification. API 24/25 runtime verification remains an accepted, explicitly untested gap. F12 needs an owner decision. The key-wrapping and recovery spike follows; ADR 0008 depends on SCRUM-7's design.
