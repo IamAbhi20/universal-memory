@@ -72,6 +72,8 @@ Also in scope: the debug worker in `androidApp/src/debug`, both Gradle build fil
 
 ## Fixed-commit Antigravity review procedure
 
+Use the mandatory [Antigravity review instructions](ANTIGRAVITY_REVIEW_INSTRUCTIONS.md) as the review prompt and checklist. They define the read-only boundary, complete source scope, F1–F19 challenge, evidence requirements, verdict rules and report format.
+
 The implementation and security fixes are already committed to `main`; no additional implementation commit or review branch is required to begin the review.
 
 1. Check that the intended review target is `5e623c874388bdf63d7c444922213fd01de4d54e` (the SCRUM-6 commit). If `main` has advanced, identify and include intervening changes in the review scope rather than silently reviewing a different tree.
