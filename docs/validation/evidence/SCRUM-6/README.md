@@ -77,7 +77,7 @@ No push-triggered GitHub Actions workflow run or commit status was returned for 
 | Item | State |
 |---|---|
 | API 24 and 25 runtime | **Not run. Accepted gap:** the owner decided on 29 December 2026 to skip it. This is not a pass, and support on Android 7.0/7.1 stays unproven while `minSdk` is 24 |
-| Human security review | **Outstanding.** Automated tests, AI review and static checks do not replace it. A [review package](../../../security/scrum-5-6-review/README.md) with open findings is ready |
+| Independent Antigravity security review | **Pending.** No Antigravity report or verdict is recorded yet. The review package defines a read-only, exact-commit, adversarial review; it is an AI assessment, not human sign-off or certification |
 | Production migration, snapshots, receipts, recovery | **Not implemented.** Deferred to [ADR 0008](../../../decisions/0008-migration-snapshot-receipt-and-recovery.md) |
 | iOS | **Not run.** No SQLCipher implementation exists |
 | Power loss | **Not tested.** `fsync` calls are exercised, but not against real power loss |
