@@ -2,7 +2,7 @@
 
 - **Scope decided by owner:** 29 December 2026
 - **Implementation for this scope:** Committed on `main` at [`5e623c874388bdf63d7c444922213fd01de4d54e`](https://github.com/IamAbhi20/universal-memory/commit/5e623c874388bdf63d7c444922213fd01de4d54e). F1–F3 fixes are included; F3's cross-process close-during-transaction interleaving is not directly covered by a cross-process regression test. [Other findings](../security/scrum-5-6-review/FINDINGS.md) remain open.
-- **Ticket closure:** Not ready. Independent human security review is outstanding, and this scope defers work the original review expected.
+- **Ticket closure:** Not ready. Independent Antigravity AI security review is pending, owner disposition of findings is outstanding, and this scope defers work the original review expected. The AI review is not human sign-off or certification..
 
 The deliverable provides locking, version classification and migration building blocks. **It does not provide production migration or recovery.**
 
@@ -36,4 +36,4 @@ The deliverable provides locking, version classification and migration building 
 
 ## Validation
 
-See [SCRUM-6 evidence](../validation/evidence/SCRUM-6/README.md). API 24/25 verification was skipped by owner decision and is an accepted gap, not a pass. Human security review is outstanding.
+See [SCRUM-6 evidence](../validation/evidence/SCRUM-6/README.md). API 24/25 verification was skipped by owner decision and is an accepted gap, not a pass. Independent Antigravity AI security review is pending; no report or verdict is recorded.
