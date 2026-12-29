@@ -134,7 +134,7 @@ Test classes: `Security` is `DatabaseSecurityRegressionInstrumentedTest`, `Close
 - **Impact:** versions are pinned, but a substituted SQLCipher binary would not be detected by the build.
 - **Evidence:** file inspection. A web search on 29 December 2026 found the 4.22.0 artifact on Maven Central but no release notes or advisory for it.
 - **Remediation:** add Gradle dependency verification. The reviewer should read the 4.22.0 release notes, check for advisories and confirm the bundled cryptographic provider, `libtomcrypt`, is acceptable.
-- **Disposition:** **Partly fixed.** `gradle/verification-metadata.xml` pins SHA-256 checksums for SQLCipher and `androidx.sqlite`. They match the values published by Maven Central and Google Maven, and a deliberately wrong checksum fails the build. **Still open:** all other dependencies, build plugins included, are trusted without verification; signatures are not checked; and the 4.22.0 release notes and advisories need human review.
+- **Disposition:** **Partly fixed.** `gradle/verification-metadata.xml` pins SHA-256 checksums for SQLCipher and `androidx.sqlite`. They match the values published by Maven Central and Google Maven, and a deliberately wrong checksum fails the build. **Still open:** all other dependencies, build plugins included, are trusted without verification; signatures are not checked; and the 4.22.0 release notes and advisories need independent security assessment.
 
 ## F14. Test driver is public API, and the release check matches names
 
@@ -191,7 +191,7 @@ Test classes: `Security` is `DatabaseSecurityRegressionInstrumentedTest`, `Close
 - SQLCipher's corruption handling did not delete a damaged database (`corruptionFoundAfterOpenNeverDeletesTheDatabase`).
 - WAL failed in the probe after the key array was cleared (P08). Production does not use WAL. Enabling it later needs a new key-lifetime design.
 
-## Questions that need human judgment
+## Questions for Antigravity analysis and owner disposition
 
 1. Is one result for a wrong key and a damaged file acceptable, given what users will be told?
 2. Are SQLCipher's defaults, including `cipher_memory_security` off, acceptable for this threat model?
@@ -203,13 +203,13 @@ Test classes: `Security` is `DatabaseSecurityRegressionInstrumentedTest`, `Close
 
 ## Sign-off form
 
-Leave blank until a human completes it.
+Complete this record only after Antigravity has produced its report. This records an AI assessment and owner disposition; it is not human sign-off.
 
 | Field | Value |
 |---|---|
-| Reviewer and independence from the author | |
-| Commit hash reviewed | |
-| Date | |
-| Findings accepted, rejected or added | |
+| Reviewer/tool and review-session independence | Antigravity; record model/version and session details |
+| Full commit hash reviewed | |
+| Date and environment | |
+| Findings accepted, rejected, deferred or added (with IDs) | |
 | Conditions | |
-| Verdict | |
+| Antigravity verdict (AI assessment only) | |
