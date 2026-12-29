@@ -23,7 +23,9 @@ The platform apps own their user interfaces and platform lifecycle. Shared Kotli
 
 The repository currently contains a minimal shared greeting API, a native Android Compose screen, and a native SwiftUI screen that calls the shared Kotlin framework. Shared common, Android host, and iOS tests exercise the greeting API.
 
-SQLCipher, encryption and key management, authentication, cloud backup or sync, and production capture, organization, or retrieval features are planned architecture directions; they are not implemented by this foundation. See [the architecture overview](docs/architecture/overview.md) and [module boundaries](docs/architecture/module-boundaries.md) for current constraints and undecided details.
+The shared module also contains an internal Android SQLCipher database foundation with instrumentation tests. It uses supplied test keys, is not connected to the app, and does not store archive data. See [project status](docs/PROJECT_STATUS.md) for its evidence and known gaps.
+
+iOS database encryption, production key management and recovery, authentication, cloud backup or sync, and production capture, organization, or retrieval features are planned architecture directions; they are not implemented by this foundation. See [the architecture overview](docs/architecture/overview.md) and [module boundaries](docs/architecture/module-boundaries.md) for current constraints and undecided details.
 
 ## Build and test
 
