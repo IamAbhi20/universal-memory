@@ -89,6 +89,7 @@ val verifyReleaseArtifactIsolation by tasks.registering {
         val forbidden = listOf(
             "PublicationWorkerService",
             "PublicationWorkerBService",
+            "PublicationMainProcessWorkerService",
             "PublicationWorkerBase",
             "com.example.universal_memory_application.permission.PUBLICATION_WORKER",
             ":publication_worker_a",
@@ -96,6 +97,9 @@ val verifyReleaseArtifactIsolation by tasks.registering {
         )
         forbidden.forEach { token ->
             check(!output.contains(token)) { "Release APK manifest contains forbidden debug artifact: $token" }
+        }
+        listOf("android:allowBackup=\"false\"", "android:dataExtractionRules=").forEach { setting ->
+            check(output.contains(setting)) { "Release APK manifest is missing backup protection: $setting" }
         }
 
         val dexContents = mutableListOf<String>()
@@ -114,6 +118,7 @@ val verifyReleaseArtifactIsolation by tasks.registering {
         val forbiddenDexTokens = listOf(
             "PublicationWorkerService",
             "PublicationWorkerBService",
+            "PublicationMainProcessWorkerService",
             "PublicationWorkerBase",
             "PublicationWorkerProtocol",
             "PublicationWorkerStatus",

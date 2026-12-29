@@ -1,0 +1,135 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="75" failures="0" errors="0" skipped="4" time="308.202" timestamp="2026-12-29T14:46:32" hostname="localhost">
+  <testsuite name="com.example.universal_memory_application.SharedCommonTest" tests="1" failures="0" errors="0" skipped="0" time="0.182" timestamp="2026-12-29T14:46:32" hostname="localhost">
+    <properties>
+      <property name="device" value="Pixel_10_Pro(AVD) - 16" />
+      <property name="flavor" value="" />
+      <property name="project" value=":shared" />
+    </properties>
+    <testcase name="applicationGreetingReturnsWelcomeMessage" classname="com.example.universal_memory_application.SharedCommonTest" time="0.182" />
+  </testsuite>
+  <testsuite name="com.example.universal_memory_application.persistence.DatabaseLifecycleFileLockProviderInstrumentedTest" tests="11" failures="0" errors="0" skipped="0" time="6.695" timestamp="2026-12-29T14:46:32" hostname="localhost">
+    <properties>
+      <property name="device" value="Pixel_10_Pro(AVD) - 16" />
+      <property name="flavor" value="" />
+      <property name="project" value=":shared" />
+    </properties>
+    <testcase name="independentProvidersCannotOwnTheSameLifecycleLockConcurrently" classname="com.example.universal_memory_application.persistence.DatabaseLifecycleFileLockProviderInstrumentedTest" time="0.003" />
+    <testcase name="interruptedWaitersGiveUpAndKeepTheInterruptFlag" classname="com.example.universal_memory_application.persistence.DatabaseLifecycleFileLockProviderInstrumentedTest" time="0.001" />
+    <testcase name="creationLeaseWaitsForExclusiveLifecycleLease" classname="com.example.universal_memory_application.persistence.DatabaseLifecycleFileLockProviderInstrumentedTest" time="0.341" />
+    <testcase name="invalidNamesAreRejectedLikeDatabaseNames" classname="com.example.universal_memory_application.persistence.DatabaseLifecycleFileLockProviderInstrumentedTest" time="0.117" />
+    <testcase name="failureAfterRetainingTheSharedLockReleasesEverything" classname="com.example.universal_memory_application.persistence.DatabaseLifecycleFileLockProviderInstrumentedTest" time="1.463" />
+    <testcase name="sharedSessionLeaseCanBeClosedFromAnotherThread" classname="com.example.universal_memory_application.persistence.DatabaseLifecycleFileLockProviderInstrumentedTest" time="0.182" />
+    <testcase name="creationMutexIsIndependentOfSharedSessionsAndSerializesCreators" classname="com.example.universal_memory_application.persistence.DatabaseLifecycleFileLockProviderInstrumentedTest" time="0.249" />
+    <testcase name="lifecycleLockCanBeClosedFromAnotherThread" classname="com.example.universal_memory_application.persistence.DatabaseLifecycleFileLockProviderInstrumentedTest" time="0.143" />
+    <testcase name="lifecycleLockFileRemainsPresentAfterRelease" classname="com.example.universal_memory_application.persistence.DatabaseLifecycleFileLockProviderInstrumentedTest" time="0.297" />
+    <testcase name="sharedSessionLeasesCoexistAndBlockExclusiveLifecycleLeaseUntilLastClose" classname="com.example.universal_memory_application.persistence.DatabaseLifecycleFileLockProviderInstrumentedTest" time="0.499" />
+    <testcase name="contendedSharedWaitersEachHonourTheirOwnTimeout" classname="com.example.universal_memory_application.persistence.DatabaseLifecycleFileLockProviderInstrumentedTest" time="3.4" />
+  </testsuite>
+  <testsuite name="com.example.universal_memory_application.persistence.DatabaseMigrationTransactionInstrumentedTest" tests="8" failures="0" errors="0" skipped="0" time="83.881" timestamp="2026-12-29T14:46:32" hostname="localhost">
+    <properties>
+      <property name="device" value="Pixel_10_Pro(AVD) - 16" />
+      <property name="flavor" value="" />
+      <property name="project" value=":shared" />
+    </properties>
+    <testcase name="failureAfterTheVersionChangeRollsBackTheVersionAndDdl" classname="com.example.universal_memory_application.persistence.DatabaseMigrationTransactionInstrumentedTest" time="28.219" />
+    <testcase name="migrationsCannotChangeTheVersionOrTransactionThemselves" classname="com.example.universal_memory_application.persistence.DatabaseMigrationTransactionInstrumentedTest" time="9.547" />
+    <testcase name="schemaChangeAndVersionCommitTogether" classname="com.example.universal_memory_application.persistence.DatabaseMigrationTransactionInstrumentedTest" time="10.909" />
+    <testcase name="midChainFailureKeepsTheLastValidatedVersionAndCanResume" classname="com.example.universal_memory_application.persistence.DatabaseMigrationTransactionInstrumentedTest" time="8.987" />
+    <testcase name="foreignKeyDamageFailsValidationAndRollsBack" classname="com.example.universal_memory_application.persistence.DatabaseMigrationTransactionInstrumentedTest" time="8.379" />
+    <testcase name="rollbackFailureDoesNotMaskTheOriginalError" classname="com.example.universal_memory_application.persistence.DatabaseMigrationTransactionInstrumentedTest" time="5.402" />
+    <testcase name="chainRunsInOrderAndPreservesData" classname="com.example.universal_memory_application.persistence.DatabaseMigrationTransactionInstrumentedTest" time="7.588" />
+    <testcase name="failedSchemaChangeRollsBackDdlAndLeavesVersionUnchanged" classname="com.example.universal_memory_application.persistence.DatabaseMigrationTransactionInstrumentedTest" time="4.85" />
+  </testsuite>
+  <testsuite name="com.example.universal_memory_application.persistence.DatabasePreservationInstrumentedTest" tests="5" failures="0" errors="0" skipped="0" time="66.704" timestamp="2026-12-29T14:46:32" hostname="localhost">
+    <properties>
+      <property name="device" value="Pixel_10_Pro(AVD) - 16" />
+      <property name="flavor" value="" />
+      <property name="project" value=":shared" />
+    </properties>
+    <testcase name="wrongKeyAndDamagedHeaderAreReportedWithoutChangingTheFile" classname="com.example.universal_memory_application.persistence.DatabasePreservationInstrumentedTest" time="8.905" />
+    <testcase name="exclusiveLeaseMakesOpenReportContentionNotCorruption" classname="com.example.universal_memory_application.persistence.DatabasePreservationInstrumentedTest" time="13.924" />
+    <testcase name="contentionWhileReopeningANewDatabaseIsNotReportedAsInvalid" classname="com.example.universal_memory_application.persistence.DatabasePreservationInstrumentedTest" time="5.036" />
+    <testcase name="corruptionFoundAfterOpenNeverDeletesTheDatabase" classname="com.example.universal_memory_application.persistence.DatabasePreservationInstrumentedTest" time="7.598" />
+    <testcase name="otherSchemaVersionsAreReportedWithoutChangingTheFile" classname="com.example.universal_memory_application.persistence.DatabasePreservationInstrumentedTest" time="31.241" />
+  </testsuite>
+  <testsuite name="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" tests="28" failures="0" errors="0" skipped="1" time="88.818" timestamp="2026-12-29T14:46:32" hostname="localhost">
+    <properties>
+      <property name="device" value="Pixel_10_Pro(AVD) - 16" />
+      <property name="flavor" value="" />
+      <property name="project" value=":shared" />
+    </properties>
+    <testcase name="transactionRollbackLeavesPreviousValue" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="3.75" />
+    <testcase name="existingDatabaseCollisionPreservesBytesAndContents" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="6.065" />
+    <testcase name="truncatedDatabaseFailsWithoutReplacement" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="5.891" />
+    <testcase name="corruptedDatabaseFailsWithoutRecreation" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="3.724" />
+    <testcase name="unavailableKeyDoesNotTouchExistingPath" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="0.003" />
+    <testcase name="concurrentCreatorsProduceOneWinner" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="2.347" />
+    <testcase name="renameErrnoFailuresAreTypedSanitizedAndCleaned" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="4.593" />
+    <testcase name="diagnosticNeverExposesAbsoluteDatabasePathsOrNames" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="1.692" />
+    <testcase name="stagedDatabaseUsesDeleteJournalMode" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="2.356" />
+    <testcase name="creationLockFailureClearsSuppliedKey" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="0.03" />
+    <testcase name="openExistingRejectsOrphanedDatabaseSidecars" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="0.003" />
+    <testcase name="schemaInitializationFailureClosesAndCleansStagingArtifacts" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="0.003" />
+    <testcase name="directorySyncFailurePreservesPublishedDestination" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="2.643" />
+    <testcase name="createWriteReadAndReopenWithCorrectKey" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="4.066" />
+    <testcase name="databaseFilesAppearingBeforeRenameAreNeverReplaced" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="8.022" />
+    <testcase name="failedOpenPreservesMainFileAndSidecars" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="6.935" />
+    <testcase name="stagingFileSyncFailureDoesNotPublishDatabase" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="2.11" />
+    <testcase name="publicationMovesTheStagedFileWithoutCopying" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="6.677" />
+    <testcase name="api24And25LifecycleAndTypedFailures" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="0.056">
+      <skipped />
+    </testcase>
+    <testcase name="conflictingOsLockIsTypedAndRecoverable" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="14.203" />
+    <testcase name="genericPublicationIoFailureIsNotClassifiedAsUnsupported" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="1.582" />
+    <testcase name="interruptedStagingIsDetected" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="0.004" />
+    <testcase name="wrongKeyDoesNotCreateReplacement" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="3.789" />
+    <testcase name="invalidDatabaseNamesAreRejectedBeforePathResolutionAndClearKeys" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="0.004" />
+    <testcase name="reopenFailurePreservesPublishedDestination" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="2.132" />
+    <testcase name="existingSidecarCollisionPreservesOpaqueArtifact" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="0.032" />
+    <testcase name="unsupportedAtomicPublicationFailsClosed" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="3.285" />
+    <testcase name="createNewReopensAfterExclusivePublicationLeaseAndReturnsSharedSessionLease" classname="com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest" time="2.821" />
+  </testsuite>
+  <testsuite name="com.example.universal_memory_application.persistence.SqlCipherHardLinkPublicationInstrumentedTest" tests="10" failures="0" errors="0" skipped="3" time="0.172" timestamp="2026-12-29T14:46:32" hostname="localhost">
+    <properties>
+      <property name="device" value="Pixel_10_Pro(AVD) - 16" />
+      <property name="flavor" value="" />
+      <property name="project" value=":shared" />
+    </properties>
+    <testcase name="filesystemIdentityAndPermissionsAreRecordedWithoutLoggingPaths" classname="com.example.universal_memory_application.persistence.SqlCipherHardLinkPublicationInstrumentedTest" time="0.038" />
+    <testcase name="osRenameReplacesAnExistingDestination" classname="com.example.universal_memory_application.persistence.SqlCipherHardLinkPublicationInstrumentedTest" time="0.004" />
+    <testcase name="fileAndDirectorySyncOutcomesAreRecordedWithoutClaimingPowerLossDurability" classname="com.example.universal_memory_application.persistence.SqlCipherHardLinkPublicationInstrumentedTest" time="0.034" />
+    <testcase name="osRenameFailureReportsErrnoAndPreservesDestination" classname="com.example.universal_memory_application.persistence.SqlCipherHardLinkPublicationInstrumentedTest" time="0.006" />
+    <testcase name="concurrentRenameCreatorsHaveOneWinnerWhenUsingProcessMutex" classname="com.example.universal_memory_application.persistence.SqlCipherHardLinkPublicationInstrumentedTest" time="0.036" />
+    <testcase name="concurrentHardLinksYieldOneWinnerAndOneExistConflict" classname="com.example.universal_memory_application.persistence.SqlCipherHardLinkPublicationInstrumentedTest" time="0.005">
+      <skipped />
+    </testcase>
+    <testcase name="hardLinkIsAtomicNoReplaceAndSurvivesStagingUnlink" classname="com.example.universal_memory_application.persistence.SqlCipherHardLinkPublicationInstrumentedTest" time="0.004">
+      <skipped />
+    </testcase>
+    <testcase name="osRenameMovesTheSameInodeWithoutCopying" classname="com.example.universal_memory_application.persistence.SqlCipherHardLinkPublicationInstrumentedTest" time="0.037" />
+    <testcase name="interruptedPublicationStatesNeverReplaceDestination" classname="com.example.universal_memory_application.persistence.SqlCipherHardLinkPublicationInstrumentedTest" time="0.006" />
+    <testcase name="sqlCipherDatabaseCanBePublishedByHardLinkAndReopened" classname="com.example.universal_memory_application.persistence.SqlCipherHardLinkPublicationInstrumentedTest" time="0.002">
+      <skipped />
+    </testcase>
+  </testsuite>
+  <testsuite name="com.example.universal_memory_application.persistence.SqlCipherPublicationProcessInstrumentedTest" tests="12" failures="0" errors="0" skipped="0" time="56.517" timestamp="2026-12-29T14:46:32" hostname="localhost">
+    <properties>
+      <property name="device" value="Pixel_10_Pro(AVD) - 16" />
+      <property name="flavor" value="" />
+      <property name="project" value=":shared" />
+    </properties>
+    <testcase name="processDeathAfterAtomicPublicationLeavesDatabaseOpenable" classname="com.example.universal_memory_application.persistence.SqlCipherPublicationProcessInstrumentedTest" time="6.062" />
+    <testcase name="differentDatabasesCanBeCreatedConcurrentlyAcrossProcesses" classname="com.example.universal_memory_application.persistence.SqlCipherPublicationProcessInstrumentedTest" time="4.751" />
+    <testcase name="exclusiveLeaseInAnotherProcessMakesOpenReportContention" classname="com.example.universal_memory_application.persistence.SqlCipherPublicationProcessInstrumentedTest" time="7.154" />
+    <testcase name="creationLockTimeoutReportsTheBlockedPhaseAcrossProcesses" classname="com.example.universal_memory_application.persistence.SqlCipherPublicationProcessInstrumentedTest" time="11.957" />
+    <testcase name="independentProcessesCoordinateSameDatabaseCreation" classname="com.example.universal_memory_application.persistence.SqlCipherPublicationProcessInstrumentedTest" time="3.937" />
+    <testcase name="concurrentStartCreateBinderCallsCannotReplaceAnActiveRun" classname="com.example.universal_memory_application.persistence.SqlCipherPublicationProcessInstrumentedTest" time="2.2" />
+    <testcase name="lifecycleLockBlocksDatabaseCreationInAnotherProcess" classname="com.example.universal_memory_application.persistence.SqlCipherPublicationProcessInstrumentedTest" time="2.765" />
+    <testcase name="processDeathBeforePublicationLeavesStagingAndFailsClosed" classname="com.example.universal_memory_application.persistence.SqlCipherPublicationProcessInstrumentedTest" time="1.286" />
+    <testcase name="liveSessionInMainAppProcessBlocksExclusiveLeaseInPublicationWorkerProcess" classname="com.example.universal_memory_application.persistence.SqlCipherPublicationProcessInstrumentedTest" time="6.008" />
+    <testcase name="processDeathReleasesTheExclusiveLeaseAndKeepsLockFileIdentity" classname="com.example.universal_memory_application.persistence.SqlCipherPublicationProcessInstrumentedTest" time="3.881" />
+    <testcase name="lifecycleLockProvidersCoordinateAcrossIndependentProcesses" classname="com.example.universal_memory_application.persistence.SqlCipherPublicationProcessInstrumentedTest" time="1.445" />
+    <testcase name="sharedSessionLeasesCoexistAcrossIndependentProcessesAndBlockExclusiveLeaseUntilLastClose" classname="com.example.universal_memory_application.persistence.SqlCipherPublicationProcessInstrumentedTest" time="5.071" />
+  </testsuite>
+</testsuites>

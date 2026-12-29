@@ -28,6 +28,9 @@ interface SqlCipherTestDriverSession : Closeable {
     fun readProbe(): String?
 }
 
+@SqlCipherTestDriverOnly
+interface SqlCipherTestDriverLifecycleLock : Closeable
+
 sealed interface SqlCipherTestDriverResult {
     data class Opened(val session: SqlCipherTestDriverSession) : SqlCipherTestDriverResult
     data class Failed(val failureName: String, val diagnosticStage: String?) : SqlCipherTestDriverResult
@@ -35,7 +38,7 @@ sealed interface SqlCipherTestDriverResult {
 
 /**
  * Narrow, explicit test-driver facade. The caller transfers ownership of a one-shot passphrase
- * byte array; SqlCipherDatabase clears it in its finally block.
+ * byte array, which is zeroed as soon as its bytes are moved into a single-use key.
  */
 @SqlCipherTestDriverOnly
 @OptIn(SqlCipherTestDriverOnly::class)
@@ -60,6 +63,17 @@ object SqlCipherTestDriver {
                 hooks,
             ),
         )
+    }
+
+    fun acquireLifecycleLock(
+        context: Context,
+        name: String,
+        timeoutMillis: Long,
+    ): SqlCipherTestDriverLifecycleLock? {
+        val lock = DatabaseLifecycleFileLockProvider(context).acquire(name, timeoutMillis) ?: return null
+        return object : SqlCipherTestDriverLifecycleLock {
+            override fun close() = lock.close()
+        }
     }
 
     fun openExisting(

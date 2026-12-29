@@ -14,8 +14,6 @@ import org.junit.Test
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.charset.StandardCharsets
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import kotlin.test.assertEquals
@@ -170,52 +168,39 @@ class SqlCipherHardLinkPublicationInstrumentedTest {
     }
 
     @Test
-    fun filesMoveAtomicMovePublishesOrReportsExactFailure() {
-        val staging = File(root, "move.staging").also { it.writeText("move-content") }
-        val destination = File(root, "move.db")
-        syncFile(staging)
-        val outcome = runCatching {
-            Files.move(staging.toPath(), destination.toPath(), StandardCopyOption.ATOMIC_MOVE)
-        }
-        if (outcome.isSuccess) {
-            assertEquals("move-content", destination.readText(StandardCharsets.UTF_8))
-        } else {
-            val error = outcome.exceptionOrNull()!!
-            error("Files.move(ATOMIC_MOVE) failed: ${error::class.java.name}: ${sanitize(error.message)}")
-        }
-    }
-
-    @Test
-    fun filesMoveAtomicMoveExistingDestinationOutcomeIsRecorded() {
-        val staging = File(root, "move-existing.staging").also { it.writeText("new") }
-        val destination = File(root, "move-existing.db").also { it.writeText("old") }
-        val outcome = runCatching {
-            Files.move(staging.toPath(), destination.toPath(), StandardCopyOption.ATOMIC_MOVE)
-        }
-        if (outcome.isSuccess) {
-            // On the tested POSIX filesystem ATOMIC_MOVE maps to rename semantics and replaces.
-            assertEquals("new", destination.readText(StandardCharsets.UTF_8))
-        } else {
-            assertEquals("old", destination.readText(StandardCharsets.UTF_8))
-            val error = outcome.exceptionOrNull()!!
-            assertTrue("${error::class.java.name}:${sanitize(error.message)}".isNotEmpty())
-        }
-    }
-
-    @Test
-    fun osRenamePublishesAndRecordsExistingDestinationBehavior() {
+    fun osRenameMovesTheSameInodeWithoutCopying() {
         val staging = File(root, "rename.staging").also { it.writeText("rename-content") }
         val destination = File(root, "rename.db")
-        Os.rename(staging.absolutePath, destination.absolutePath)
-        assertEquals("rename-content", destination.readText(StandardCharsets.UTF_8))
+        syncFile(staging)
+        val inode = Os.stat(staging.absolutePath).st_ino
 
-        val replacement = File(root, "rename-replacement.staging").also { it.writeText("replacement") }
-        val collision = runCatching { Os.rename(replacement.absolutePath, destination.absolutePath) }
-        assertEquals("replacement", destination.readText(StandardCharsets.UTF_8))
-        if (collision.isFailure) {
-            val error = collision.exceptionOrNull()!!
-            assertTrue("${error::class.java.name}:${sanitize(error.message)}".isNotEmpty())
+        Os.rename(staging.absolutePath, destination.absolutePath)
+
+        assertFalse(staging.exists())
+        assertEquals(inode, Os.stat(destination.absolutePath).st_ino)
+        assertEquals("rename-content", destination.readText(StandardCharsets.UTF_8))
+    }
+
+    /** Documents why publication needs the creation lock and existence check: rename(2) replaces. */
+    @Test
+    fun osRenameReplacesAnExistingDestination() {
+        val staging = File(root, "rename-existing.staging").also { it.writeText("new") }
+        val destination = File(root, "rename-existing.db").also { it.writeText("old") }
+
+        Os.rename(staging.absolutePath, destination.absolutePath)
+
+        assertFalse(staging.exists())
+        assertEquals("new", destination.readText(StandardCharsets.UTF_8))
+    }
+
+    @Test
+    fun osRenameFailureReportsErrnoAndPreservesDestination() {
+        val destination = File(root, "rename-missing.db").also { it.writeText("old") }
+        val error = assertFailsWith<ErrnoException> {
+            Os.rename(File(root, "missing.staging").absolutePath, destination.absolutePath)
         }
+        assertEquals(OsConstants.ENOENT, error.errno)
+        assertEquals("old", destination.readText(StandardCharsets.UTF_8))
     }
 
     @Test
@@ -289,8 +274,4 @@ class SqlCipherHardLinkPublicationInstrumentedTest {
             Os.close(fd)
         }
     }
-
-    private fun sanitize(message: String?): String =
-        message?.replace(Regex("[\\u0000-\\u001f]"), " ")?.take(240) ?: "<none>"
-
 }

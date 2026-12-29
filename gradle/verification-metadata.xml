@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Pins the database encryption dependencies. The checksums match those published by Maven Central and
+  Google Maven, compared on 2026-12-29. All other dependencies are trusted without verification; see F13 in
+  docs/security/scrum-5-6-review/FINDINGS.md.
+-->
+<verification-metadata xmlns="https://schema.gradle.org/dependency-verification">
+   <configuration>
+      <verify-metadata>true</verify-metadata>
+      <verify-signatures>false</verify-signatures>
+      <trusted-artifacts>
+         <trust group="^(?!net[.]zetetic$|androidx[.]sqlite$).*" regex="true"/>
+         <trust file=".*-(sources|javadoc)[.]jar" regex="true"/>
+      </trusted-artifacts>
+   </configuration>
+   <components>
+      <component group="androidx.sqlite" name="sqlite" version="2.7.0">
+         <artifact name="sqlite-2.7.0.module">
+            <sha256 value="16c59dab81642065102400887e7f80c311176afcb4f60eb82e5af6f29b3fdc56" origin="Google Maven"/>
+         </artifact>
+         <artifact name="sqlite-2.7.0.pom">
+            <sha256 value="31a2cb17cf30dbd025ed50f25b9d25e0fcd790609b214735f0fac9478cf7bdaf" origin="Google Maven"/>
+         </artifact>
+      </component>
+      <component group="androidx.sqlite" name="sqlite-android" version="2.7.0">
+         <artifact name="sqlite.aar">
+            <sha256 value="61694731fb7108d40e2b9ffbb72af21f8b3de33b4af304130cc62f42fa5e001d" origin="Google Maven"/>
+         </artifact>
+         <artifact name="sqlite-android-2.7.0.aar">
+            <sha256 value="61694731fb7108d40e2b9ffbb72af21f8b3de33b4af304130cc62f42fa5e001d" origin="Google Maven"/>
+         </artifact>
+         <artifact name="sqlite-android-2.7.0.module">
+            <sha256 value="15f4ecc975059e6e9d568badfcfa1873c49b512460dbde7f526717f9e9518306" origin="Google Maven"/>
+         </artifact>
+         <artifact name="sqlite-android-2.7.0.pom">
+            <sha256 value="73c9d7da590d0b016c10c4c30c5c728842e75a79b7705d70dc9a097533b93387" origin="Google Maven"/>
+         </artifact>
+      </component>
+      <component group="net.zetetic" name="sqlcipher-android" version="4.22.0">
+         <artifact name="sqlcipher-android-4.22.0.aar">
+            <sha256 value="a3e7a7b853436fb00114b27e3e61724b1fe8dc67a03cdc24f62047d235839615" origin="Maven Central"/>
+         </artifact>
+         <artifact name="sqlcipher-android-4.22.0.module">
+            <sha256 value="7634ae62e88890e7d1050c32f8b696e13138981414900c32141efe471d13d8d7" origin="Maven Central"/>
+         </artifact>
+         <artifact name="sqlcipher-android-4.22.0.pom">
+            <sha256 value="9d7cdb5cadf7bd4819e5c2f6334ac24f63a3e01cca0f13c17b7bec071f6e5ff1" origin="Maven Central"/>
+         </artifact>
+      </component>
+   </components>
+</verification-metadata>

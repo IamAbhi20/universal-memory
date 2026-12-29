@@ -1,0 +1,35 @@
+P01 empty key: create=Opened header='SQLite format 3' markerReadable=true
+P02 consumed key reused: create=Opened opensWithAllZeroKey=Opened
+P03 passphrase x'<64 hex>': opensWithDifferentTextSameHex=Opened
+P04 close() during another thread's transaction: close=returned normally exclusiveLeaseGranted=true
+P04 next open in the same process: Failed(UnreadableOrIncompatibleDatabase, stage=existing_database_open, ex=SQLiteDatabaseLockedException); journalPresent=true
+P04 transaction under exclusive lease: threw IllegalStateException; persistedValue=null
+P05 file truncated to 0 bytes: open=Failed(UnsupportedSchemaVersion, stage=schema_version_check, ex=SchemaVersionMismatch) sizeAfter=0
+P06 locale changed, version rejected: open=Failed(MigrationRequired, stage=schema_version_check, ex=SchemaVersionMismatch) fileUnchanged=true
+P07 PRAGMA cipher_hmac_algorithm = HMAC_SHA512
+P07 PRAGMA cipher_kdf_algorithm = PBKDF2_HMAC_SHA512
+P07 PRAGMA cipher_log_level = WARN
+P07 PRAGMA cipher_memory_security = 0
+P07 PRAGMA cipher_page_size = 4096
+P07 PRAGMA cipher_plaintext_header_size = 0
+P07 PRAGMA cipher_provider = libtomcrypt
+P07 PRAGMA cipher_use_hmac = 1
+P07 PRAGMA cipher_version = 4.22.0 community
+P07 PRAGMA compile_options = ENABLE_LOAD_EXTENSION TEMP_STORE=2 THREADSAFE=1
+P07 PRAGMA foreign_keys = 0
+P07 PRAGMA journal_mode = delete
+P07 PRAGMA kdf_iter = 256000
+P07 PRAGMA secure_delete = 1
+P07 PRAGMA synchronous = 1
+P07 PRAGMA temp_store = 0
+P07 PRAGMA trusted_schema = 1
+P07 mode .<db>.create.lock 600
+P07 mode .<db>.writer.lock 600
+P07 mode <databases dir> 771
+P07 mode <db> 600
+P08 threw net.zetetic.database.sqlcipher.SQLiteNotADatabaseException
+P09 database named '<db>-journal': create=Opened openMain=Opened journalNamedDbStillExists=false reopen=Failed(ExistingDatabaseRequired, stage=null, ex=null)
+P10 creating '<db>' while '<db>.x' is staging: Failed(Io, stage=null, ex=null) outer=Opened
+P11 file unreadable (mode 000): open=Failed(UnreadableOrIncompatibleDatabase, stage=existing_database_open, ex=SQLiteCantOpenDatabaseException) afterRestore=Opened
+P12 second statement after trigger: accepted; secondStatementRan=false
+P13 after unvalidated migration: coordinator=QUARANTINED directOpen=Opened secondCoordinator=Opened

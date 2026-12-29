@@ -1,0 +1,34 @@
+command: bash <scratch>/pack.sh
+started: 2026-12-29T15:01:58Z
+---
+== androidApp/build/outputs/apk/debug/androidApp-debug.apk
+48d3dd42af650c4d163e2ed867e77eaccc2c46af588c10b613d7d344c4564391  androidApp/build/outputs/apk/debug/androidApp-debug.apk
+zipalign exit=0
+lib/arm64-v8a/libandroidx.graphics.path.so PT_LOAD align ['0x4000'] OK
+lib/arm64-v8a/libsqlcipher.so PT_LOAD align ['0x4000'] OK
+lib/armeabi-v7a/libandroidx.graphics.path.so PT_LOAD align ['0x4000'] OK
+lib/armeabi-v7a/libsqlcipher.so PT_LOAD align ['0x4000'] OK
+lib/x86/libandroidx.graphics.path.so PT_LOAD align ['0x4000'] OK
+lib/x86/libsqlcipher.so PT_LOAD align ['0x4000'] OK
+lib/x86_64/libandroidx.graphics.path.so PT_LOAD align ['0x4000'] OK
+lib/x86_64/libsqlcipher.so PT_LOAD align ['0x4000'] OK
+== androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
+035f97ed3306ef586eab51068fda02a5d8b38bae652be2ef133f6ca2b338d2c2  androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
+zipalign exit=0
+lib/arm64-v8a/libandroidx.graphics.path.so PT_LOAD align ['0x4000'] OK
+lib/arm64-v8a/libsqlcipher.so PT_LOAD align ['0x4000'] OK
+lib/armeabi-v7a/libandroidx.graphics.path.so PT_LOAD align ['0x4000'] OK
+lib/armeabi-v7a/libsqlcipher.so PT_LOAD align ['0x4000'] OK
+lib/x86/libandroidx.graphics.path.so PT_LOAD align ['0x4000'] OK
+lib/x86/libsqlcipher.so PT_LOAD align ['0x4000'] OK
+lib/x86_64/libandroidx.graphics.path.so PT_LOAD align ['0x4000'] OK
+lib/x86_64/libsqlcipher.so PT_LOAD align ['0x4000'] OK
+== API levels above 24
+shared/build/classes/kotlin/android/main 82 classes 1579 refs; above API 24: 0
+androidApp/build/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes 15 classes 506 refs; above API 24: 3
+   ('PublicationWorkerBase', 'android/content/pm/PackageInfo', 'signingInfo', 28)
+   ('PublicationWorkerBase', 'android/content/pm/SigningInfo', '', 28)
+   ('PublicationWorkerBase', 'android/content/pm/SigningInfo', 'getApkContentsSigners()[Landroid/content/pm/Signature;', 28)
+---
+finished: 2026-12-29T15:02:01Z
+exit status: 0

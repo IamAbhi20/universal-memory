@@ -1,0 +1,83 @@
+command: bash packaging-check.sh
+started: 2026-12-29T16:02:08Z
+---
+== androidApp/build/outputs/apk/debug/androidApp-debug.apk
+edf53da1e3970aa718d6527d54de15680ecf2c77109f8f31b77bfa121af1ec33  androidApp/build/outputs/apk/debug/androidApp-debug.apk
+zipalign exit=0
+lib/arm64-v8a/libandroidx.graphics.path.so PT_LOAD align ['0x4000'] OK
+lib/arm64-v8a/libsqlcipher.so PT_LOAD align ['0x4000'] OK
+lib/armeabi-v7a/libandroidx.graphics.path.so PT_LOAD align ['0x4000'] OK
+lib/armeabi-v7a/libsqlcipher.so PT_LOAD align ['0x4000'] OK
+lib/x86/libandroidx.graphics.path.so PT_LOAD align ['0x4000'] OK
+lib/x86/libsqlcipher.so PT_LOAD align ['0x4000'] OK
+lib/x86_64/libandroidx.graphics.path.so PT_LOAD align ['0x4000'] OK
+lib/x86_64/libsqlcipher.so PT_LOAD align ['0x4000'] OK
+== androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
+7a5a83a2c6aadcba12338616254373ecfa6fd21fab299e175d553368d24b5ae5  androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
+zipalign exit=0
+lib/arm64-v8a/libandroidx.graphics.path.so PT_LOAD align ['0x4000'] OK
+lib/arm64-v8a/libsqlcipher.so PT_LOAD align ['0x4000'] OK
+lib/armeabi-v7a/libandroidx.graphics.path.so PT_LOAD align ['0x4000'] OK
+lib/armeabi-v7a/libsqlcipher.so PT_LOAD align ['0x4000'] OK
+lib/x86/libandroidx.graphics.path.so PT_LOAD align ['0x4000'] OK
+lib/x86/libsqlcipher.so PT_LOAD align ['0x4000'] OK
+lib/x86_64/libandroidx.graphics.path.so PT_LOAD align ['0x4000'] OK
+lib/x86_64/libsqlcipher.so PT_LOAD align ['0x4000'] OK
+== API levels above 24
+shared/build/classes/kotlin/android/main 90 classes 1783 refs; above API 24: 0
+androidApp/build/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes 15 classes 506 refs; above API 24: 3
+   ('PublicationWorkerBase', 'android/content/pm/PackageInfo', 'signingInfo', 28)
+   ('PublicationWorkerBase', 'android/content/pm/SigningInfo', '', 28)
+   ('PublicationWorkerBase', 'android/content/pm/SigningInfo', 'getApkContentsSigners()[Landroid/content/pm/Signature;', 28)
+== effective release manifest
+        A: http://schemas.android.com/apk/res/android:allowBackup(0x01010280)=false
+        A: http://schemas.android.com/apk/res/android:dataExtractionRules(0x0101063e)=@0x7f0c0000
+          E: activity (line=27)
+rules file in release APK: res/4j.xml
+E: data-extraction-rules (line=3)
+    E: cloud-backup (line=4)
+        E: exclude (line=5)
+          A: domain="root"
+        E: exclude (line=6)
+          A: domain="file"
+        E: exclude (line=7)
+          A: domain="database"
+        E: exclude (line=8)
+          A: domain="sharedpref"
+        E: exclude (line=9)
+          A: domain="external"
+        E: exclude (line=10)
+          A: domain="device_root"
+        E: exclude (line=11)
+          A: domain="device_file"
+        E: exclude (line=12)
+          A: domain="device_database"
+        E: exclude (line=13)
+          A: domain="device_sharedpref"
+    E: device-transfer (line=15)
+        E: exclude (line=16)
+          A: domain="root"
+        E: exclude (line=17)
+          A: domain="file"
+        E: exclude (line=18)
+          A: domain="database"
+        E: exclude (line=19)
+          A: domain="sharedpref"
+        E: exclude (line=20)
+          A: domain="external"
+        E: exclude (line=21)
+          A: domain="device_root"
+        E: exclude (line=22)
+          A: domain="device_file"
+        E: exclude (line=23)
+          A: domain="device_database"
+        E: exclude (line=24)
+          A: domain="device_sharedpref"
+== SQLCipher and adapter classes in release DEX
+net/zetetic: 68
+SqlCipherDatabase: 0
+SanitizedSqlCipherLog: 0
+SqlCipherAdapter: 0
+---
+finished: 2026-12-29T16:02:13Z
+exit status: 0

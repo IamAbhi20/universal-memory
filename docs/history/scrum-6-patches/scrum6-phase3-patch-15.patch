@@ -1,0 +1,32 @@
+--- a/shared/src/androidMain/kotlin/com/example/universal_memory_application/persistence/EncryptedDatabase.kt
++++ b/shared/src/androidMain/kotlin/com/example/universal_memory_application/persistence/EncryptedDatabase.kt
+@@ -430,8 +430,17 @@
+             return try {
+                 beforeOsLockAttempt?.invoke()
+                 val lease = DatabaseLifecycleFileLockProvider(context).acquire(name, CREATION_LOCK_TIMEOUT_MILLIS)
+-                if (lease == null) DatabaseOpenResult.Failed(DatabaseOpenFailure.CreationLockUnavailable)
+-                else lease.use { block() }
++                if (lease == null) {
++                    DatabaseOpenResult.Failed(
++                        DatabaseOpenFailure.CreationLockUnavailable,
++                        DatabaseDiagnostic(
++                            stage = "creation_lock",
++                            exceptionClass = "LockUnavailable",
++                            sanitizedMessage = "Database lifecycle lock unavailable",
++                            causeChain = emptyList(),
++                        ),
++                    )
++                } else lease.use { block() }
+             } catch (error: Throwable) {
+                 failure(error, "creation_lock")
+             }
+--- /dev/null
++++ b/shared/src/androidDeviceTest/AndroidManifest.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<manifest xmlns:android="http://schemas.android.com/apk/res/android">
++    <queries>
++        <package android:name="com.example.universal_memory_application" />
++    </queries>
++    <uses-permission android:name="com.example.universal_memory_application.permission.PUBLICATION_WORKER" />
++</manifest>

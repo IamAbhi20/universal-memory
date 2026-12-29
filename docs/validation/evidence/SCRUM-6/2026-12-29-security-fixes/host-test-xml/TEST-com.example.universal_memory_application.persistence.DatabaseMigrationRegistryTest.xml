@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.universal_memory_application.persistence.DatabaseMigrationRegistryTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-29T15:57:02.594Z" hostname="redacted" time="0.014">
+  <properties/>
+  <testcase name="registryRejectsMigrationsBeforeTheSupportedVersion" classname="com.example.universal_memory_application.persistence.DatabaseMigrationRegistryTest" time="0.005"/>
+  <testcase name="registryRejectsMissingVersionSteps" classname="com.example.universal_memory_application.persistence.DatabaseMigrationRegistryTest" time="0.001"/>
+  <testcase name="registryAcceptsAChainFromVersionZero" classname="com.example.universal_memory_application.persistence.DatabaseMigrationRegistryTest" time="0.001"/>
+  <testcase name="migrationsAreOrderedAndNextMigrationIsSelectedByCurrentVersion" classname="com.example.universal_memory_application.persistence.DatabaseMigrationRegistryTest" time="0.001"/>
+  <testcase name="registryRejectsLatestVersionBelowSupportedVersion" classname="com.example.universal_memory_application.persistence.DatabaseMigrationRegistryTest" time="0.001"/>
+  <testcase name="registryRejectsMigrationsThatSkipVersions" classname="com.example.universal_memory_application.persistence.DatabaseMigrationRegistryTest" time="0.002"/>
+  <testcase name="registryRejectsDowngrades" classname="com.example.universal_memory_application.persistence.DatabaseMigrationRegistryTest" time="0.001"/>
+  <testcase name="registryAcceptsEmptyChainWhenSupportedVersionIsLatest" classname="com.example.universal_memory_application.persistence.DatabaseMigrationRegistryTest" time="0.0"/>
+  <testcase name="registryRejectsNegativeSupportedVersion" classname="com.example.universal_memory_application.persistence.DatabaseMigrationRegistryTest" time="0.001"/>
+  <testcase name="registryRejectsMigrationAtOrBeyondLatestVersion" classname="com.example.universal_memory_application.persistence.DatabaseMigrationRegistryTest" time="0.0"/>
+  <testcase name="registryRejectsStepsThatDoNotAdvance" classname="com.example.universal_memory_application.persistence.DatabaseMigrationRegistryTest" time="0.001"/>
+  <testcase name="registryRejectsDuplicateMigrationSources" classname="com.example.universal_memory_application.persistence.DatabaseMigrationRegistryTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

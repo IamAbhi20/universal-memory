@@ -1,0 +1,1062 @@
+--- a/androidApp/src/debug/AndroidManifest.xml
++++ b/androidApp/src/debug/AndroidManifest.xml
+@@ -14,5 +14,9 @@
+             android:exported="true"
+             android:permission="com.example.universal_memory_application.permission.PUBLICATION_WORKER"
+             android:process=":publication_worker_b" />
++        <service
++            android:name="com.example.universal_memory_application.persistence.PublicationMainProcessWorkerService"
++            android:exported="true"
++            android:permission="com.example.universal_memory_application.permission.PUBLICATION_WORKER" />
+     </application>
+ </manifest>
+--- a/androidApp/src/debug/kotlin/com/example/universal_memory_application/persistence/PublicationWorkerProtocol.kt
++++ b/androidApp/src/debug/kotlin/com/example/universal_memory_application/persistence/PublicationWorkerProtocol.kt
+@@ -17,6 +17,8 @@
+     const val HOLD_LIFECYCLE_LOCK = PING + 8
+     const val IS_LIFECYCLE_LOCK_HELD = PING + 9
+     const val TRY_LIFECYCLE_LOCK = PING + 11
++    const val HOLD_DATABASE_SESSION = PING + 12
++    const val IS_DATABASE_SESSION_HELD = PING + 13
+ 
+     const val STAGE_IDLE = 0
+     const val STAGE_RUNNING = 1
+--- a/androidApp/src/debug/kotlin/com/example/universal_memory_application/persistence/PublicationWorkerService.kt
++++ b/androidApp/src/debug/kotlin/com/example/universal_memory_application/persistence/PublicationWorkerService.kt
+@@ -19,13 +19,15 @@
+ import java.util.concurrent.RejectedExecutionException
+ import java.util.concurrent.TimeUnit
+ 
+-/** Shared implementation for two separately declared debug services in separate OS processes. */
++/** Shared implementation for the app-process harness and isolated debug publication workers. */
+ @OptIn(SqlCipherTestDriverOnly::class)
+ internal abstract class PublicationWorkerBase : Service() {
+     private lateinit var executor: ExecutorService
+     @Volatile private var activeRun: WorkerRun? = null
+     private val lifecycleLockHeld = AtomicBoolean(false)
+     @Volatile private var lifecycleLockRun: LifecycleLockRun? = null
++    private val databaseSessionHeld = AtomicBoolean(false)
++    @Volatile private var databaseSessionRun: DatabaseSessionRun? = null
+     private val workerBinder = WorkerBinder()
+ 
+     override fun onCreate() {
+@@ -37,6 +39,7 @@
+ 
+     override fun onDestroy() {
+         lifecycleLockRun?.releaseGate?.countDown()
++        databaseSessionRun?.releaseGate?.countDown()
+         executor.shutdownNow()
+         super.onDestroy()
+     }
+@@ -71,6 +74,7 @@
+                     PublicationWorkerProtocol.RELEASE -> {
+                         releaseActiveRun()
+                         releaseLifecycleLockAndAwait()
++                        releaseDatabaseSessionAndAwait()
+                     }
+                     PublicationWorkerProtocol.TERMINATE -> {
+                         val pid = Process.myPid()
+@@ -107,6 +111,14 @@
+                         response.writeInt(if (lock != null) 1 else 0)
+                         lock?.close()
+                     }
++                    PublicationWorkerProtocol.HOLD_DATABASE_SESSION -> {
++                        val name = data.readString() ?: throw IllegalArgumentException("Missing database name")
++                        val holdTimeoutMillis = data.readLong()
++                        response.writeInt(if (startDatabaseSessionHold(name, holdTimeoutMillis)) 1 else 0)
++                    }
++                    PublicationWorkerProtocol.IS_DATABASE_SESSION_HELD -> {
++                        response.writeInt(if (databaseSessionHeld.get()) 1 else 0)
++                    }
+                     else -> return super.onTransact(code, data, response, flags)
+                 }
+                 true
+@@ -177,6 +189,62 @@
+         run.failureName?.let { throw IOException("Lifecycle lock operation failed: $it") }
+     }
+ 
++    /** Holds a real SQLCipher session in this worker process until the Binder release command. */
++    @Synchronized
++    private fun startDatabaseSessionHold(name: String, holdTimeoutMillis: Long): Boolean {
++        require(validName(name)) { "Invalid publication worker database name" }
++        require(holdTimeoutMillis > 0) { "Session hold timeout must be positive" }
++        val previous = databaseSessionRun
++        check(previous == null || previous.completed.count == 0L) {
++            "A database session hold is already active"
++        }
++        val run = DatabaseSessionRun()
++        databaseSessionRun = run
++        try {
++            executor.execute {
++                var session: SqlCipherTestDriverSession? = null
++                try {
++                    when (val opened = SqlCipherTestDriver.openExisting(
++                        this@PublicationWorkerBase,
++                        name,
++                        TEST_KEY.encodeToByteArray(),
++                    )) {
++                        is SqlCipherTestDriverResult.Opened -> session = opened.session
++                        is SqlCipherTestDriverResult.Failed ->
++                            throw IOException("Unable to open database session: ${opened.failureName}")
++                    }
++                    databaseSessionHeld.set(true)
++                    if (!run.releaseGate.await(holdTimeoutMillis, TimeUnit.MILLISECONDS)) {
++                        throw IOException("Database session hold gate timed out")
++                    }
++                } catch (error: Exception) {
++                    run.failureName = error::class.java.simpleName
++                } finally {
++                    databaseSessionHeld.set(false)
++                    try {
++                        session?.close()
++                    } catch (error: Exception) {
++                        run.failureName = run.failureName ?: error::class.java.simpleName
++                    }
++                    run.completed.countDown()
++                }
++            }
++        } catch (error: RejectedExecutionException) {
++            if (databaseSessionRun === run) databaseSessionRun = previous
++            throw error
++        }
++        return true
++    }
++
++    private fun releaseDatabaseSessionAndAwait() {
++        val run = databaseSessionRun ?: return
++        run.releaseGate.countDown()
++        if (!run.completed.await(5, TimeUnit.SECONDS)) {
++            throw IOException("Database session release did not complete")
++        }
++        run.failureName?.let { throw IOException("Database session operation failed: $it") }
++    }
++
+     private fun authorizeCaller(): Boolean {
+         val uid = Binder.getCallingUid()
+         if (checkCallingPermission(WORKER_PERMISSION) != PackageManager.PERMISSION_GRANTED) return false
+@@ -357,10 +425,8 @@
+                 throw IOException("Unable to clean test staging artifact")
+             }
+         }
+-        val lockFile = File(parent, ".${name}.create.lock")
+-        if (lockFile.exists() && !lockFile.delete()) {
+-            throw IOException("Unable to clean test creation lock")
+-        }
++        // Deliberately retain the lifecycle lock file: unlinking it could split lock ownership
++        // across different inodes if another process still has it open.
+     }
+ 
+     private fun validName(name: String): Boolean =
+@@ -375,6 +441,12 @@
+         @Volatile var failureName: String? = null
+     }
+ 
++    private class DatabaseSessionRun {
++        val releaseGate = CountDownLatch(1)
++        val completed = CountDownLatch(1)
++        @Volatile var failureName: String? = null
++    }
++
+     private class WorkerRun(
+         val name: String,
+         val pauseAt: Int,
+@@ -399,3 +471,4 @@
+ /** The A and B components are intentionally separate to guarantee distinct OS processes. */
+ internal class PublicationWorkerService : PublicationWorkerBase()
+ internal class PublicationWorkerBService : PublicationWorkerBase()
++internal class PublicationMainProcessWorkerService : PublicationWorkerBase()
+--- a/shared/src/androidDeviceTest/kotlin/com/example/universal_memory_application/persistence/DatabaseLifecycleCoordinatorInstrumentedTest.kt
++++ b/shared/src/androidDeviceTest/kotlin/com/example/universal_memory_application/persistence/DatabaseLifecycleCoordinatorInstrumentedTest.kt
+@@ -12,8 +12,8 @@
+  * Test-first contract for exclusive database lifecycle ownership.
+  *
+  * These tests deliberately use controlled lock and drain seams: they do not rely on
+- * wall-clock sleeps, process-global state, or real file-lock contention. Production
+- * integration with SqlCipherDatabase.openExisting() is a later slice.
++ * wall-clock sleeps, process-global state, or real file-lock contention. Production SQLCipher
++ * sessions additionally hold filesystem-backed shared leases, covered by provider/process tests.
+  */
+ class DatabaseLifecycleCoordinatorInstrumentedTest {
+     @Test
+@@ -108,7 +108,7 @@
+             coordinator.beginMigration("archive.db"),
+         )
+ 
+-        assertEquals(DatabaseMigrationRejection.LOCK_UNAVAILABLE, rejected.reason)
++        assertEquals(DatabaseMigrationRejection.MIGRATION_BUSY, rejected.reason)
+         assertEquals(DatabaseLifecycleState.READY, coordinator.state())
+         assertEquals(1, lockProvider.acquisitionCount)
+         assertNull(lockProvider.lastLock)
+--- a/shared/src/androidDeviceTest/kotlin/com/example/universal_memory_application/persistence/DatabaseLifecycleFileLockProviderInstrumentedTest.kt
++++ b/shared/src/androidDeviceTest/kotlin/com/example/universal_memory_application/persistence/DatabaseLifecycleFileLockProviderInstrumentedTest.kt
+@@ -2,13 +2,13 @@
+ 
+ import android.content.Context
+ import androidx.test.InstrumentationRegistry
+-import org.junit.After
+ import org.junit.Before
+ import org.junit.Test
+ import java.io.File
+ import java.util.concurrent.Executors
+ import java.util.concurrent.TimeUnit
+ import kotlin.test.assertNotNull
++import kotlin.test.assertEquals
+ import kotlin.test.assertNull
+ import kotlin.test.assertTrue
+ 
+@@ -22,11 +22,6 @@
+         context = InstrumentationRegistry.getInstrumentation().targetContext
+     }
+ 
+-    @After
+-    fun tearDown() {
+-        lockFile().delete()
+-    }
+-
+     @Test
+     fun independentProvidersCannotOwnTheSameLifecycleLockConcurrently() {
+         val firstProvider = DatabaseLifecycleFileLockProvider(context)
+@@ -80,6 +75,49 @@
+         )
+     }
+ 
++
++    @Test
++    fun sharedSessionLeasesCoexistAndBlockExclusiveLifecycleLeaseUntilLastClose() {
++        val firstProvider = DatabaseLifecycleFileLockProvider(context)
++        val secondProvider = DatabaseLifecycleFileLockProvider(context)
++        val firstSession = assertNotNull(firstProvider.acquireSession(databaseName, timeoutMillis = 1_000))
++        val secondSession = assertNotNull(secondProvider.acquireSession(databaseName, timeoutMillis = 1_000))
++        try {
++            assertNull(
++                firstProvider.acquire(databaseName, timeoutMillis = 50),
++                "an exclusive lifecycle lease must wait while any local SQLCipher session is open",
++            )
++            assertEquals(2, firstProvider.sessionLeaseDiagnostics(databaseName).size)
++            firstSession.close()
++            assertNull(
++                secondProvider.acquire(databaseName, timeoutMillis = 50),
++                "closing one of several sessions must not release the process shared OS lock",
++            )
++        } finally {
++            firstSession.close()
++            secondSession.close()
++        }
++
++        assertEquals(0, firstProvider.sessionLeaseDiagnostics(databaseName).size)
++        assertNotNull(
++            firstProvider.acquire(databaseName, timeoutMillis = 1_000),
++            "the exclusive lifecycle lease must become available after the final session closes",
++        ).close()
++    }
++
++    @Test
++    fun sharedSessionLeaseCanBeClosedFromAnotherThread() {
++        val provider = DatabaseLifecycleFileLockProvider(context)
++        val lease = assertNotNull(provider.acquireSession(databaseName, timeoutMillis = 1_000))
++        val executor = Executors.newSingleThreadExecutor()
++        try {
++            executor.submit { lease.close() }.get(5, TimeUnit.SECONDS)
++        } finally {
++            executor.shutdownNow()
++        }
++        assertNotNull(provider.acquire(databaseName, timeoutMillis = 1_000)).close()
++    }
++
+     private fun lockFile(): File =
+         File(context.getDatabasePath(databaseName).parentFile, ".$databaseName.create.lock")
+ }
+--- a/shared/src/androidDeviceTest/kotlin/com/example/universal_memory_application/persistence/PublicationWorkerTestProtocol.kt
++++ b/shared/src/androidDeviceTest/kotlin/com/example/universal_memory_application/persistence/PublicationWorkerTestProtocol.kt
+@@ -15,6 +15,8 @@
+     const val HOLD_LIFECYCLE_LOCK = PING + 8
+     const val IS_LIFECYCLE_LOCK_HELD = PING + 9
+     const val TRY_LIFECYCLE_LOCK = PING + 11
++    const val HOLD_DATABASE_SESSION = PING + 12
++    const val IS_DATABASE_SESSION_HELD = PING + 13
+ 
+     const val STAGE_IDLE = 0
+     const val STAGE_RUNNING = 1
+--- a/shared/src/androidDeviceTest/kotlin/com/example/universal_memory_application/persistence/SqlCipherDatabaseInstrumentedTest.kt
++++ b/shared/src/androidDeviceTest/kotlin/com/example/universal_memory_application/persistence/SqlCipherDatabaseInstrumentedTest.kt
+@@ -35,7 +35,7 @@
+     @After
+     fun tearDown() {
+         context.deleteDatabase(databaseName)
+-        lockFile().delete()
++        // Lifecycle lock files are persistent identities and must never be unlinked.
+     }
+ 
+     private fun createDatabase(name: String, passphrase: String = "scr5-test-passphrase") {
+@@ -333,6 +333,39 @@
+         assertCleared(key)
+     }
+ 
++
++    @Test
++    fun createNewReopensAfterExclusivePublicationLeaseAndReturnsSharedSessionLease() {
++        val session = createDatabaseAndReturnSession("create-session-lease")
++        val provider = DatabaseLifecycleFileLockProvider(context)
++        try {
++            assertEquals(
++                1,
++                provider.sessionLeaseDiagnostics(databaseName).size,
++                "the published database must be reopened under a lifetime shared session lease",
++            )
++            assertEquals(
++                null,
++                provider.acquire(databaseName, timeoutMillis = 50),
++                "the returned SQLCipher session must prevent an exclusive lifecycle lease",
++            )
++        } finally {
++            session.close()
++        }
++        assertEquals(0, provider.sessionLeaseDiagnostics(databaseName).size)
++        provider.acquire(databaseName, timeoutMillis = 1_000)?.close()
++            ?: error("exclusive lifecycle lease was not released after createNew session close")
++    }
++
++    private fun createDatabaseAndReturnSession(passphrase: String): EncryptedDatabaseSession =
++        requireOpened(
++            SqlCipherDatabase.createNew(
++                context,
++                databaseName,
++                SuppliedDatabaseKey.fromPassphraseForTesting(passphrase),
++            ),
++        )
++
+     @Test
+     fun conflictingOsLockIsTypedAndRecoverable() {
+         val lockFile = lockFile()
+@@ -464,6 +497,8 @@
+             assertFalse(failed.toString().contains(databaseName), "failure exposed the database name")
+             assertTrue(key.passphrase.all { it == 0.toByte() }, "passphrase bytes were not cleared after lock failure")
+         } finally {
++            // This fixture is a directory that deliberately blocks opening the lock-file path.
++            // It is not a live lock file and is removed to restore the test's filesystem state.
+             lockFile.delete()
+         }
+     }
+--- a/shared/src/androidDeviceTest/kotlin/com/example/universal_memory_application/persistence/SqlCipherPublicationProcessInstrumentedTest.kt
++++ b/shared/src/androidDeviceTest/kotlin/com/example/universal_memory_application/persistence/SqlCipherPublicationProcessInstrumentedTest.kt
+@@ -146,6 +146,47 @@
+         }
+     }
+ 
++
++    @Test
++    fun liveSessionInMainAppProcessBlocksExclusiveLeaseInPublicationWorkerProcess() {
++        val name = newDatabaseName()
++        bindTwoWorkers().use { (workerA, workerB) ->
++            bindWorker(SERVICE_MAIN).use { mainProcessWorker ->
++                assertIndependentTargetProcesses(workerA, workerB)
++                val mainIdentity = mainProcessWorker.ping()
++                assertEquals(targetAppUid, mainIdentity.second)
++                assertNotEquals(
++                    workerA.ping().first,
++                    mainIdentity.first,
++                    "the session holder must run in the app's main process, not publication worker A",
++                )
++                assertNotEquals(
++                    workerB.ping().first,
++                    mainIdentity.first,
++                    "the session holder must run in the app's main process, not publication worker B",
++                )
++
++                workerB.startCreate(name, PublicationWorkerProtocol.PAUSE_NONE)
++                assertEquals(PublicationWorkerProtocol.RESULT_OPENED, awaitCompletion(workerB).result)
++
++                assertTrue(
++                    mainProcessWorker.holdDatabaseSession(name, 10_000),
++                    "the main app process must accept the session hold",
++                )
++                awaitDatabaseSessionHeld(mainProcessWorker)
++                assertFalse(
++                    workerA.tryLifecycleLock(name, 250),
++                    "a live SQLCipher session in the main app process must block an exclusive lease in a publication worker process",
++                )
++                mainProcessWorker.release()
++                assertTrue(
++                    workerA.tryLifecycleLock(name, 1_000),
++                    "the publication worker must acquire the exclusive lease after the main-process SQLCipher session closes",
++                )
++            }
++        }
++    }
++
+     @Test
+     fun differentDatabasesCanBeCreatedConcurrentlyAcrossProcesses() {
+         val nameA = newDatabaseName()
+@@ -345,6 +386,15 @@
+         fail("Worker did not acquire the lifecycle lock within ${timeoutMs}ms")
+     }
+ 
++    private fun awaitDatabaseSessionHeld(worker: WorkerClient, timeoutMs: Long = 5_000) {
++        val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs)
++        while (System.nanoTime() < deadline) {
++            if (worker.isDatabaseSessionHeld()) return
++            Thread.sleep(10)
++        }
++        fail("Worker did not open and hold a SQLCipher session within ${timeoutMs}ms")
++    }
++
+     private fun awaitStage(worker: WorkerClient, expectedStage: Int, timeoutMs: Long = 15_000) {
+         val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs)
+         var latest = worker.status()
+@@ -418,6 +468,15 @@
+         fun isLifecycleLockHeld(): Boolean =
+             transact(PublicationWorkerProtocol.IS_LIFECYCLE_LOCK_HELD) { reply -> reply.readInt() != 0 }
+ 
++        fun holdDatabaseSession(name: String, holdTimeoutMillis: Long): Boolean =
++            transact(PublicationWorkerProtocol.HOLD_DATABASE_SESSION, { data ->
++                data.writeString(name)
++                data.writeLong(holdTimeoutMillis)
++            }) { reply -> reply.readInt() != 0 }
++
++        fun isDatabaseSessionHeld(): Boolean =
++            transact(PublicationWorkerProtocol.IS_DATABASE_SESSION_HELD) { reply -> reply.readInt() != 0 }
++
+         fun releaseLifecycleLock() {
+             transact(PublicationWorkerProtocol.RELEASE) { Unit }
+         }
+@@ -509,5 +568,6 @@
+         private const val WORKER_PERMISSION = "com.example.universal_memory_application.permission.PUBLICATION_WORKER"
+         private const val SERVICE_A = "com.example.universal_memory_application.persistence.PublicationWorkerService"
+         private const val SERVICE_B = "com.example.universal_memory_application.persistence.PublicationWorkerBService"
++        private const val SERVICE_MAIN = "com.example.universal_memory_application.persistence.PublicationMainProcessWorkerService"
+     }
+ }
+--- a/shared/src/androidMain/kotlin/com/example/universal_memory_application/persistence/DatabaseLifecycleCoordinator.kt
++++ b/shared/src/androidMain/kotlin/com/example/universal_memory_application/persistence/DatabaseLifecycleCoordinator.kt
+@@ -20,7 +20,7 @@
+ 
+ internal enum class DatabaseMigrationRejection {
+     SESSION_DRAIN_TIMEOUT,
+-    LOCK_UNAVAILABLE,
++    MIGRATION_BUSY,
+     NOT_READY,
+     ALREADY_IN_PROGRESS,
+ }
+@@ -175,7 +175,7 @@
+             synchronized(monitor) {
+                 migrationRequested = false
+             }
+-            return DatabaseMigrationStartResult.Rejected(DatabaseMigrationRejection.LOCK_UNAVAILABLE)
++            return DatabaseMigrationStartResult.Rejected(DatabaseMigrationRejection.MIGRATION_BUSY)
+         }
+ 
+         val canGrantLease = synchronized(monitor) {
+--- a/shared/src/androidMain/kotlin/com/example/universal_memory_application/persistence/DatabaseLifecycleFileLockProvider.kt
++++ b/shared/src/androidMain/kotlin/com/example/universal_memory_application/persistence/DatabaseLifecycleFileLockProvider.kt
+@@ -9,155 +9,258 @@
+ import java.nio.channels.OverlappingFileLockException
+ import java.util.concurrent.ConcurrentHashMap
+ import java.util.concurrent.TimeUnit
+-import java.util.concurrent.Semaphore
+ import java.util.concurrent.atomic.AtomicBoolean
++import java.util.concurrent.locks.StampedLock
+ 
+ /**
+- * Process-local half of the database lifecycle lock.
+- *
+- * Creation and lifecycle operations share this registry before acquiring the OS file lock.
+- * Semaphore is intentional: a lifecycle lease may be closed by a different thread from the one
+- * that acquired it, unlike a ReentrantLock whose ownership is thread-bound. Entries remain for
+- * the process lifetime because the database namespace is small and stable.
++ * Per-vault process-local admission primitive. Stamps are deliberately released by stamp rather
++ * than thread identity, because SQLCipher sessions may be closed on a different executor thread.
+  */
+ internal object DatabaseLifecycleProcessLockRegistry {
+-    private val locks = ConcurrentHashMap<String, Semaphore>()
++    internal class Entry {
++        val admission = StampedLock()
++        val sharedMonitor = Any()
++        var sharedReferences = 0
++        var sharedFile: RandomAccessFile? = null
++        var sharedChannel: FileChannel? = null
++        var sharedLock: FileLock? = null
++        val nextSessionLeaseId = java.util.concurrent.atomic.AtomicLong(0)
++        val sessionLeases = ConcurrentHashMap<Long, DatabaseSessionLeaseDiagnostic>()
++    }
+ 
+-    fun lockFor(canonicalLockPath: String): Semaphore =
+-        locks.computeIfAbsent(canonicalLockPath) { Semaphore(1, true) }
++    private val entries = ConcurrentHashMap<String, Entry>()
++    fun entryFor(canonicalLockPath: String): Entry = entries.computeIfAbsent(canonicalLockPath) { Entry() }
+ }
+ 
+-/** Filesystem-backed lifecycle lock using the same persistent lock file as database creation. */
++internal data class DatabaseSessionLeaseDiagnostic(
++    val leaseId: Long,
++    val acquiredAtNanos: Long,
++    val acquiringThreadName: String,
++)
++
++/**
++ * Filesystem lock provider. All modes use the same persistent per-vault lock-file inode.
++ * A process holds one shared OS lock/channel per vault and reference-counts its local sessions;
++ * do not open one lock-file descriptor per session because POSIX record-lock close semantics can
++ * release process-owned locks when any descriptor for that inode is closed.
++ */
+ internal class DatabaseLifecycleFileLockProvider(
+     private val context: Context,
+ ) : DatabaseLifecycleLockProvider {
+-    override fun acquire(databaseName: String, timeoutMillis: Long): DatabaseLifecycleLock? {
+-        require(databaseNamePattern.matches(databaseName)) { "Invalid database name" }
+-        require(timeoutMillis > 0) { "Lock timeout must be positive" }
++    override fun acquire(databaseName: String, timeoutMillis: Long): DatabaseLifecycleLock? =
++        acquireExclusive(databaseName, timeoutMillis)
+ 
+-        val databaseFile = context.getDatabasePath(databaseName)
+-        val parent = databaseFile.parentFile
+-            ?: throw IOException("Database directory is unavailable")
+-        if (!parent.exists() && !parent.mkdirs() && !parent.isDirectory) {
+-            throw IOException("Unable to create database directory")
+-        }
+-        if (!parent.isDirectory) throw IOException("Database parent is not a directory")
+-
+-        // This exact path is shared with SqlCipherDatabase.withCreationLock(). Never delete it:
+-        // unlinking a held lock file could let another process lock a different inode.
+-        val lockFile = File(parent, ".$databaseName.create.lock")
+-        val canonicalPath = lockFile.canonicalPath
+-        val processLock = DatabaseLifecycleProcessLockRegistry.lockFor(canonicalPath)
++    /** Acquires a shared lease retained until the associated SQLCipher session is closed. */
++    fun acquireSession(databaseName: String, timeoutMillis: Long = DEFAULT_SESSION_LOCK_TIMEOUT_MILLIS): DatabaseLifecycleLock? {
++        require(timeoutMillis > 0) { "Session lock timeout must be positive" }
++        val target = lockTarget(databaseName)
+         val timeoutNanos = TimeUnit.MILLISECONDS.toNanos(timeoutMillis)
+         val startedAt = System.nanoTime()
+-
+-        if (!tryAcquireProcessLock(processLock, timeoutNanos)) return null
+-
+-        var randomAccessFile: RandomAccessFile? = null
+-        var channel: FileChannel? = null
+-        var fileLock: FileLock? = null
++        val stamp = tryReadStamp(target.entry, timeoutNanos, startedAt) ?: return null
++        var retained = false
+         try {
+-            val openedFile = RandomAccessFile(lockFile, "rw")
+-            randomAccessFile = openedFile
+-            val openedChannel = openedFile.channel
+-            channel = openedChannel
+-            while (remainingNanos(startedAt, timeoutNanos) > 0L) {
+-                try {
+-                    fileLock = openedChannel.tryLock()
+-                } catch (_: OverlappingFileLockException) {
+-                    // Defensive: all cooperating in-process callers share processLock, but treat
+-                    // an overlapping lock from another in-process owner as ordinary contention.
++            synchronized(target.entry.sharedMonitor) {
++                if (target.entry.sharedReferences == 0) {
++                    val opened = RandomAccessFile(target.file, "rw")
++                    try {
++                        val channel = opened.channel
++                        val lock = acquireOsLock(channel, shared = true, startedAt, timeoutNanos)
++                        if (lock == null) {
++                            opened.close()
++                            return@synchronized
++                        }
++                        if (!lock.isShared) {
++                            lock.release()
++                            throw IOException("Filesystem did not grant a shared database session lock")
++                        }
++                        target.entry.sharedFile = opened
++                        target.entry.sharedChannel = channel
++                        target.entry.sharedLock = lock
++                    } catch (error: Throwable) {
++                        runCatching { opened.close() }.onFailure(error::addSuppressed)
++                        throw error
++                    }
+                 }
+-                if (fileLock != null) {
+-                    return HeldDatabaseLifecycleLock(
+-                        processLock = processLock,
+-                        randomAccessFile = openedFile,
+-                        channel = openedChannel,
+-                        fileLock = fileLock,
+-                    )
++                if (target.entry.sharedLock != null) {
++                    target.entry.sharedReferences += 1
++                    retained = true
+                 }
+-                if (!pauseUntilRetry(startedAt, timeoutNanos)) break
+             }
++            if (!retained) {
++                target.entry.admission.unlockRead(stamp)
++                return null
++            }
++            val leaseId = target.entry.nextSessionLeaseId.incrementAndGet()
++            val diagnostic = DatabaseSessionLeaseDiagnostic(
++                leaseId = leaseId,
++                acquiredAtNanos = System.nanoTime(),
++                acquiringThreadName = Thread.currentThread().name,
++            )
++            target.entry.sessionLeases[leaseId] = diagnostic
++            return SharedSessionLease(target.entry, stamp, leaseId)
++        } catch (error: Throwable) {
++            if (!retained) target.entry.admission.unlockRead(stamp)
++            throw error
++        }
++    }
++
++    /** Snapshot of currently open local sessions, useful when diagnosing a migration drain timeout. */
++    fun sessionLeaseDiagnostics(databaseName: String): List<DatabaseSessionLeaseDiagnostic> {
++        val target = lockTarget(databaseName)
++        return target.entry.sessionLeases.values.sortedBy { it.leaseId }
++    }
+ 
+-            closeQuietly(fileLock)
+-            closeQuietly(channel)
+-            closeQuietly(randomAccessFile)
+-            processLock.release()
+-            return null
++    private fun acquireExclusive(databaseName: String, timeoutMillis: Long): DatabaseLifecycleLock? {
++        require(timeoutMillis > 0) { "Lock timeout must be positive" }
++        val target = lockTarget(databaseName)
++        val timeoutNanos = TimeUnit.MILLISECONDS.toNanos(timeoutMillis)
++        val startedAt = System.nanoTime()
++        val stamp = tryWriteStamp(target.entry, timeoutNanos, startedAt) ?: return null
++        var file: RandomAccessFile? = null
++        var channel: FileChannel? = null
++        var lock: FileLock? = null
++        try {
++            file = RandomAccessFile(target.file, "rw")
++            channel = file.channel
++            lock = acquireOsLock(channel, shared = false, startedAt, timeoutNanos)
++            if (lock == null) {
++                channel.close()
++                file.close()
++                target.entry.admission.unlockWrite(stamp)
++                return null
++            }
++            return ExclusiveLease(target.entry, stamp, file, channel, lock)
+         } catch (error: Throwable) {
+-            closeQuietly(fileLock, error)
+-            closeQuietly(channel, error)
+-            closeQuietly(randomAccessFile, error)
+-            processLock.release()
++            runCatching { lock?.release() }.onFailure(error::addSuppressed)
++            runCatching { channel?.close() }.onFailure(error::addSuppressed)
++            runCatching { file?.close() }.onFailure(error::addSuppressed)
++            target.entry.admission.unlockWrite(stamp)
+             throw error
+         }
+     }
+ 
+-    private fun tryAcquireProcessLock(lock: Semaphore, timeoutNanos: Long): Boolean =
++    private fun lockTarget(databaseName: String): LockTarget {
++        require(databaseNamePattern.matches(databaseName)) { "Invalid database name" }
++        val databaseFile = context.getDatabasePath(databaseName)
++        val parent = databaseFile.parentFile ?: throw IOException("Database directory is unavailable")
++        if (!parent.exists() && !parent.mkdirs() && !parent.isDirectory) {
++            throw IOException("Unable to create database directory")
++        }
++        if (!parent.isDirectory) throw IOException("Database parent is not a directory")
++        // Never unlink this file: unlinking a held lock would split the lock identity across inodes.
++        val file = File(parent, ".$databaseName.create.lock")
++        return LockTarget(file, DatabaseLifecycleProcessLockRegistry.entryFor(file.canonicalPath))
++    }
++
++    private fun tryReadStamp(entry: DatabaseLifecycleProcessLockRegistry.Entry, timeout: Long, started: Long): Long? =
+         try {
+-            lock.tryAcquire(timeoutNanos, TimeUnit.NANOSECONDS)
++            entry.admission.tryReadLock(remainingNanos(started, timeout), TimeUnit.NANOSECONDS)
++                .takeIf { it != 0L }
+         } catch (interrupted: InterruptedException) {
+             Thread.currentThread().interrupt()
+-            false
++            null
+         }
+ 
+-    private fun remainingNanos(startedAt: Long, timeoutNanos: Long): Long =
+-        timeoutNanos - (System.nanoTime() - startedAt)
+-
+-    private fun pauseUntilRetry(startedAt: Long, timeoutNanos: Long): Boolean {
+-        val remaining = remainingNanos(startedAt, timeoutNanos)
+-        if (remaining <= 0L) return false
+-        return try {
+-            TimeUnit.NANOSECONDS.sleep(minOf(remaining, RETRY_INTERVAL_NANOS))
+-            true
++    private fun tryWriteStamp(entry: DatabaseLifecycleProcessLockRegistry.Entry, timeout: Long, started: Long): Long? =
++        try {
++            entry.admission.tryWriteLock(remainingNanos(started, timeout), TimeUnit.NANOSECONDS)
++                .takeIf { it != 0L }
+         } catch (interrupted: InterruptedException) {
+             Thread.currentThread().interrupt()
+-            false
++            null
+         }
+-    }
+ 
+-    private fun closeQuietly(closeable: AutoCloseable?) {
+-        runCatching { closeable?.close() }
++    private fun acquireOsLock(
++        channel: FileChannel,
++        shared: Boolean,
++        startedAt: Long,
++        timeoutNanos: Long,
++    ): FileLock? {
++        while (remainingNanos(startedAt, timeoutNanos) > 0L) {
++            try {
++                val lock = channel.tryLock(0L, Long.MAX_VALUE, shared)
++                if (lock != null) return lock
++            } catch (_: OverlappingFileLockException) {
++                // A non-cooperating same-process descriptor is still contention, never success.
++            }
++            val remaining = remainingNanos(startedAt, timeoutNanos)
++            if (remaining <= 0L) break
++            try {
++                TimeUnit.NANOSECONDS.sleep(minOf(remaining, RETRY_INTERVAL_NANOS))
++            } catch (interrupted: InterruptedException) {
++                Thread.currentThread().interrupt()
++                return null
++            }
++        }
++        return null
+     }
+ 
+-    private fun closeQuietly(closeable: AutoCloseable?, primary: Throwable) {
+-        runCatching { closeable?.close() }.onFailure(primary::addSuppressed)
+-    }
++    private fun remainingNanos(startedAt: Long, timeoutNanos: Long): Long =
++        (timeoutNanos - (System.nanoTime() - startedAt)).coerceAtLeast(0L)
+ 
+-    private class HeldDatabaseLifecycleLock(
+-        private val processLock: Semaphore,
+-        private val randomAccessFile: RandomAccessFile,
+-        private val channel: FileChannel,
+-        private val fileLock: FileLock,
++    private data class LockTarget(val file: File, val entry: DatabaseLifecycleProcessLockRegistry.Entry)
++
++    private class SharedSessionLease(
++        private val entry: DatabaseLifecycleProcessLockRegistry.Entry,
++        private val stamp: Long,
++        private val leaseId: Long,
+     ) : DatabaseLifecycleLock {
+         private val closed = AtomicBoolean(false)
+-
+         override fun close() {
+             if (!closed.compareAndSet(false, true)) return
+             var failure: Throwable? = null
+             try {
+-                fileLock.release()
+-            } catch (error: Throwable) {
+-                failure = error
++                synchronized(entry.sharedMonitor) {
++                    entry.sessionLeases.remove(leaseId)
++                    check(entry.sharedReferences > 0) { "Shared database lease reference underflow" }
++                    entry.sharedReferences -= 1
++                    if (entry.sharedReferences == 0) {
++                        try { entry.sharedLock?.release() } catch (error: Throwable) { failure = error }
++                        try { entry.sharedChannel?.close() } catch (error: Throwable) {
++                            if (failure == null) failure = error else failure!!.addSuppressed(error)
++                        }
++                        try { entry.sharedFile?.close() } catch (error: Throwable) {
++                            if (failure == null) failure = error else failure!!.addSuppressed(error)
++                        }
++                        entry.sharedLock = null
++                        entry.sharedChannel = null
++                        entry.sharedFile = null
++                    }
++                }
++            } finally {
++                entry.admission.unlockRead(stamp)
+             }
+-            try {
+-                channel.close()
+-            } catch (error: Throwable) {
+-                if (failure == null) failure = error else failure.addSuppressed(error)
++            failure?.let { throw IOException("Unable to release shared database session lock", it) }
++        }
++    }
++
++    private class ExclusiveLease(
++        private val entry: DatabaseLifecycleProcessLockRegistry.Entry,
++        private val stamp: Long,
++        private val file: RandomAccessFile,
++        private val channel: FileChannel,
++        private val lock: FileLock,
++    ) : DatabaseLifecycleLock {
++        private val closed = AtomicBoolean(false)
++        override fun close() {
++            if (!closed.compareAndSet(false, true)) return
++            var failure: Throwable? = null
++            try { lock.release() } catch (error: Throwable) { failure = error }
++            try { channel.close() } catch (error: Throwable) {
++                if (failure == null) failure = error else failure!!.addSuppressed(error)
+             }
+-            try {
+-                randomAccessFile.close()
+-            } catch (error: Throwable) {
+-                if (failure == null) failure = error else failure.addSuppressed(error)
++            try { file.close() } catch (error: Throwable) {
++                if (failure == null) failure = error else failure!!.addSuppressed(error)
+             } finally {
+-                processLock.release()
++                entry.admission.unlockWrite(stamp)
+             }
+-            failure?.let { throw IOException("Unable to release database lifecycle lock", it) }
++            failure?.let { throw IOException("Unable to release exclusive database lifecycle lock", it) }
+         }
+     }
+ 
+     private companion object {
+-        val databaseNamePattern = Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
++        const val DEFAULT_SESSION_LOCK_TIMEOUT_MILLIS = 5_000L
+         const val RETRY_INTERVAL_NANOS = 5_000_000L
++        val databaseNamePattern = Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
+     }
+ }
+--- a/shared/src/androidMain/kotlin/com/example/universal_memory_application/persistence/EncryptedDatabase.kt
++++ b/shared/src/androidMain/kotlin/com/example/universal_memory_application/persistence/EncryptedDatabase.kt
+@@ -9,7 +9,6 @@
+ import java.io.File
+ import java.io.FileOutputStream
+ import java.io.IOException
+-import java.io.RandomAccessFile
+ 
+ /**
+  * Key bytes supplied to SQLCipher's byte-array overload are passphrase input.
+@@ -35,6 +34,7 @@
+     data object ExistingDatabaseRequired : DatabaseOpenFailure
+     data object DatabaseAlreadyExists : DatabaseOpenFailure
+     data object CreationLockUnavailable : DatabaseOpenFailure
++    data object SessionLockUnavailable : DatabaseOpenFailure
+     data object DatabaseInitializationFailed : DatabaseOpenFailure
+     data object StagingFileSyncFailed : DatabaseOpenFailure
+     data object AtomicPublicationUnavailable : DatabaseOpenFailure
+@@ -83,6 +83,7 @@
+ /** Android-only SQLCipher adapter. Probe methods are internal test support. */
+ internal class SqlCipherDatabase private constructor(
+     private val database: SQLiteDatabase,
++    private val sessionLease: DatabaseLifecycleLock? = null,
+ ) : EncryptedDatabaseSession {
+     override fun writeProbe(value: String) {
+         database.execSQL("INSERT OR REPLACE INTO scr5_probe(id, value) VALUES(1, ?)", arrayOf(value))
+@@ -169,7 +170,14 @@
+         }
+     }
+ 
+-    override fun close() = database.close()
++    override fun close() {
++        var failure: Throwable? = null
++        try { database.close() } catch (error: Throwable) { failure = error }
++        try { sessionLease?.close() } catch (error: Throwable) {
++            if (failure == null) failure = error else failure!!.addSuppressed(error)
++        }
++        failure?.let { throw it }
++    }
+ 
+     internal fun enableWalForTesting() {
+         database.enableWriteAheadLogging()
+@@ -184,6 +192,7 @@
+     companion object {
+         private const val OPEN_FLAGS = SQLiteDatabase.OPEN_READWRITE
+         private const val SCHEMA_VERSION = 1
++        private const val CREATION_LOCK_TIMEOUT_MILLIS = 1_000L
+         private val IDENTIFIER_PATTERN = Regex("[A-Za-z_][A-Za-z0-9_]*")
+         private val lockSuffixes = arrayOf("", "-wal", "-shm", "-journal")
+ 
+@@ -198,7 +207,7 @@
+                 if (!isValidDatabaseName(name)) {
+                     return DatabaseOpenResult.Failed(DatabaseOpenFailure.InvalidDatabaseName)
+                 }
+-                withCreationLock(context, name, hooks.beforeOsLockAttempt) {
++                val publicationResult = withCreationLock(context, name, hooks.beforeOsLockAttempt) {
+                     hooks.afterLockAcquired?.invoke()
+                     val destination = context.getDatabasePath(name)
+                     if (hasAnyDatabaseFiles(destination)) {
+@@ -220,9 +229,7 @@
+                         stage = "schema_initialization"
+                         hooks.afterStagingDatabaseOpened?.invoke()
+                         val journalMode = opened.rawQuery("PRAGMA journal_mode=DELETE", emptyArray()).use { cursor ->
+-                            if (!cursor.moveToFirst()) {
+-                                throw IllegalStateException("journal_mode pragma returned no row")
+-                            }
++                            if (!cursor.moveToFirst()) throw IllegalStateException("journal_mode pragma returned no row")
+                             cursor.getString(0)
+                         }
+                         if (!journalMode.equals("delete", ignoreCase = true)) {
+@@ -234,103 +241,91 @@
+                         stagedDatabase = null
+ 
+                         stage = "staging_file_sync"
+-                        try {
+-                            (hooks.syncFile ?: ::syncFile)(temporary)
+-                        } catch (error: Throwable) {
+-                            throw StagingFileSyncException(error)
+-                        }
++                        try { (hooks.syncFile ?: ::syncFile)(temporary) }
++                        catch (error: Throwable) { throw StagingFileSyncException(error) }
+ 
+                         stage = "atomic_publication"
+                         hooks.beforePublish?.invoke()
+-                        if (hooks.publish != null) {
+-                            hooks.publish.invoke(temporary, destination)
+-                        } else {
+-                            publishStagedDatabase(temporary, destination, hooks.rename ?: ::renameFile)
+-                        }
++                        if (hooks.publish != null) hooks.publish.invoke(temporary, destination)
++                        else publishStagedDatabase(temporary, destination, hooks.rename ?: ::renameFile)
+                         published = true
+                         hooks.afterPublish?.invoke()
+ 
+                         stage = "directory_sync"
+-                        try {
+-                            (hooks.syncDirectory ?: ::syncDirectory)(destination.parentFile ?: error("database has no parent"))
+-                        } catch (error: Throwable) {
+-                            throw DirectorySyncException(error)
+-                        }
+-                        stage = "reopen_published_database"
+-                        when (val reopened = hooks.reopen?.invoke(context, name) ?: openExisting(context, name, key)) {
+-                            is DatabaseOpenResult.Opened -> reopened
+-                            is DatabaseOpenResult.Failed ->
+-                                DatabaseOpenResult.Failed(
+-                                    DatabaseOpenFailure.PublishedDatabaseValidationFailed,
+-                                    reopened.diagnostic,
+-                                )
+-                        }
++                        try { (hooks.syncDirectory ?: ::syncDirectory)(destination.parentFile ?: error("database has no parent")) }
++                        catch (error: Throwable) { throw DirectorySyncException(error) }
++                        // Private success sentinel: the exclusive lease must be released before
++                        // openExisting acquires its lifetime shared session lease.
++                        null
+                     } catch (error: Throwable) {
+                         if (!published) {
+                             val closeFailure = runCatching { stagedDatabase?.close() }.exceptionOrNull()
+                             if (closeFailure != null) error.addSuppressed(closeFailure)
+-                            if (closeFailure == null) {
+-                                runCatching { cleanupStagingFiles(temporary) }
+-                                    .onFailure(error::addSuppressed)
+-                            }
++                            if (closeFailure == null) runCatching { cleanupStagingFiles(temporary) }
++                                .onFailure(error::addSuppressed)
+                         }
+                         failure(error, stage)
+                     }
+                 }
++                if (publicationResult != null) publicationResult else {
++                    val reopened = hooks.reopen?.invoke(context, name) ?: openExisting(context, name, key)
++                    when (reopened) {
++                        is DatabaseOpenResult.Opened -> reopened
++                        is DatabaseOpenResult.Failed -> DatabaseOpenResult.Failed(
++                            DatabaseOpenFailure.PublishedDatabaseValidationFailed, reopened.diagnostic,
++                        )
++                    }
++                }
+             } finally {
+-                // A supplied key is a one-shot input, including when lock acquisition fails.
+                 key.passphrase.fill(0)
+             }
+         }
+ 
+         fun openExisting(context: Context, name: String, key: SuppliedDatabaseKey?): DatabaseOpenResult {
+             if (key == null) return DatabaseOpenResult.Failed(DatabaseOpenFailure.KeyUnavailable)
++            var sessionLease: DatabaseLifecycleLock? = null
++            var database: SQLiteDatabase? = null
+             return try {
+-                if (!isValidDatabaseName(name)) {
+-                    return DatabaseOpenResult.Failed(DatabaseOpenFailure.InvalidDatabaseName)
+-                }
++                if (!isValidDatabaseName(name)) return DatabaseOpenResult.Failed(DatabaseOpenFailure.InvalidDatabaseName)
+                 val destination = context.getDatabasePath(name)
+                 if (!destination.exists()) {
+                     return if (hasDatabaseSidecars(destination)) {
+                         DatabaseOpenResult.Failed(
+                             DatabaseOpenFailure.Io("Orphaned database sidecars require reconciliation"),
+-                            DatabaseDiagnostic(
+-                                stage = "existing_database_required",
+-                                exceptionClass = "OrphanedDatabaseSidecars",
+-                                sanitizedMessage = "Database sidecars exist without the main database",
+-                                causeChain = emptyList(),
+-                            ),
++                            DatabaseDiagnostic("existing_database_required", "OrphanedDatabaseSidecars",
++                                "Database sidecars exist without the main database", emptyList()),
+                         )
+-                    } else {
+-                        DatabaseOpenResult.Failed(DatabaseOpenFailure.ExistingDatabaseRequired)
+-                    }
++                    } else DatabaseOpenResult.Failed(DatabaseOpenFailure.ExistingDatabaseRequired)
+                 }
++                sessionLease = DatabaseLifecycleFileLockProvider(context).acquireSession(name)
++                    ?: return DatabaseOpenResult.Failed(
++                        DatabaseOpenFailure.SessionLockUnavailable,
++                        DatabaseDiagnostic("session_lock_acquisition", "DatabaseSessionLockTimeout",
++                            "Unable to acquire a shared database session lease", emptyList()),
++                    )
+                 var stage = "native_library_load"
+                 try {
+                     loadNativeLibrary()
+                     stage = "existing_database_open"
+-                    val database = SQLiteDatabase.openDatabase(
+-                        destination.absolutePath,
+-                        key.passphrase,
+-                        null,
+-                        OPEN_FLAGS,
+-                        null,
+-                    )
+-                    try {
+-                        if (database.version != SCHEMA_VERSION) {
+-                            database.close()
+-                            DatabaseOpenResult.Failed(DatabaseOpenFailure.UnreadableOrIncompatibleDatabase)
+-                        } else {
+-                            DatabaseOpenResult.Opened(SqlCipherDatabase(database))
+-                        }
+-                    } catch (error: Throwable) {
+-                        runCatching { database.close() }.onFailure(error::addSuppressed)
+-                        throw error
++                    database = SQLiteDatabase.openDatabase(destination.absolutePath, key.passphrase, null, OPEN_FLAGS, null)
++                    if (database!!.version != SCHEMA_VERSION) {
++                        database!!.close()
++                        database = null
++                        sessionLease!!.close()
++                        sessionLease = null
++                        DatabaseOpenResult.Failed(DatabaseOpenFailure.UnreadableOrIncompatibleDatabase)
++                    } else {
++                        val opened = SqlCipherDatabase(database!!, sessionLease)
++                        database = null
++                        sessionLease = null
++                        DatabaseOpenResult.Opened(opened)
+                     }
+-                } catch (error: Throwable) {
+-                    failure(error, stage)
+-                }
++                } catch (error: Throwable) { failure(error, stage) }
++            } catch (error: Throwable) {
++                failure(error, "session_lock_acquisition")
+             } finally {
++                runCatching { database?.close() }
++                runCatching { sessionLease?.close() }
+                 key.passphrase.fill(0)
+             }
+         }
+@@ -430,24 +425,15 @@
+             context: Context,
+             name: String,
+             beforeOsLockAttempt: (() -> Unit)?,
+-            block: () -> DatabaseOpenResult,
+-        ): DatabaseOpenResult {
+-            val lockFile = File(context.getDatabasePath(name).parentFile, ".${name}.create.lock")
+-            lockFile.parentFile?.mkdirs()
+-            val lockIdentity = lockFile.canonicalPath
+-            val processLock = DatabaseLifecycleProcessLockRegistry.lockFor(lockIdentity)
+-            processLock.acquireUninterruptibly()
++            block: () -> DatabaseOpenResult?,
++        ): DatabaseOpenResult? {
+             return try {
+-                // "rw" creates the file when absent and never truncates it. The lock file is not deleted:
+-                // removing it could let two creators lock different files.
+-                RandomAccessFile(lockFile, "rw").use { file ->
+-                    beforeOsLockAttempt?.invoke()
+-                    file.channel.lock().use { block() }
+-                }
++                beforeOsLockAttempt?.invoke()
++                val lease = DatabaseLifecycleFileLockProvider(context).acquire(name, CREATION_LOCK_TIMEOUT_MILLIS)
++                if (lease == null) DatabaseOpenResult.Failed(DatabaseOpenFailure.CreationLockUnavailable)
++                else lease.use { block() }
+             } catch (error: Throwable) {
+                 failure(error, "creation_lock")
+-            } finally {
+-                processLock.release()
+             }
+         }
+ 

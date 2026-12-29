@@ -1,0 +1,106 @@
+--- /dev/null
++++ b/shared/src/androidDeviceTest/kotlin/com/example/universal_memory_application/persistence/DatabaseMigrationInstrumentedTest.kt
+@@ -0,0 +1,101 @@
++package com.example.universal_memory_application.persistence
++
++import android.content.Context
++import androidx.test.InstrumentationRegistry
++import org.junit.After
++import org.junit.Before
++import org.junit.Test
++import kotlin.test.assertEquals
++import kotlin.test.assertIs
++
++/**
++ * End-to-end SQLCipher migration contract.
++ *
++ * The production open/migration path must own the transaction and version update.
++ * The migration callback contains only the schema change; it must not set user_version.
++ */
++class DatabaseMigrationInstrumentedTest {
++    private lateinit var context: Context
++    private val databaseName = "scr6-migration-${System.nanoTime()}.db"
++    private val passphrase = "scr6-migration-test-passphrase"
++
++    @Before
++    fun setUp() {
++        context = InstrumentationRegistry.getInstrumentation().targetContext
++    }
++
++    @After
++    fun tearDown() {
++        context.deleteDatabase(databaseName)
++    }
++
++    @Test
++    fun openExistingRunsMigrationAndPreservesDataAcrossReopen() {
++        val created = requireOpened(
++            SqlCipherDatabase.createNew(
++                context,
++                databaseName,
++                SuppliedDatabaseKey.fromPassphraseForTesting(passphrase),
++            ),
++        )
++        created.writeProbe("preserved-before-migration")
++        created.close()
++
++        val registry = DatabaseMigrationRegistry(
++            supportedFromVersion = 1,
++            latestVersion = 2,
++            migrations = listOf(
++                DatabaseMigration(1, 2) { database ->
++                    database.executeMigrationSql(
++                        "ALTER TABLE scr5_probe ADD COLUMN migration_marker TEXT NOT NULL DEFAULT 'v2'",
++                    )
++                },
++            ),
++        )
++
++        val migrated = requireOpened(
++            SqlCipherDatabase.openExisting(
++                context,
++                databaseName,
++                SuppliedDatabaseKey.fromPassphraseForTesting(passphrase),
++                registry,
++            ),
++        )
++        val migratedDatabase = assertIs<SqlCipherDatabase>(migrated)
++
++        assertEquals(2, migratedDatabase.schemaVersionForTesting())
++        assertEquals("preserved-before-migration", migrated.readProbe())
++        assertEquals(
++            "v2",
++            migratedDatabase.queryStringForTesting(
++                "SELECT migration_marker FROM scr5_probe WHERE id = 1",
++            ),
++        )
++        migrated.close()
++
++        val reopened = requireOpened(
++            SqlCipherDatabase.openExisting(
++                context,
++                databaseName,
++                SuppliedDatabaseKey.fromPassphraseForTesting(passphrase),
++                registry,
++            ),
++        )
++        val reopenedDatabase = assertIs<SqlCipherDatabase>(reopened)
++
++        assertEquals(2, reopenedDatabase.schemaVersionForTesting())
++        assertEquals("preserved-before-migration", reopened.readProbe())
++        assertEquals(
++            "v2",
++            reopenedDatabase.queryStringForTesting(
++                "SELECT migration_marker FROM scr5_probe WHERE id = 1",
++            ),
++        )
++        reopened.close()
++    }
++
++    private fun requireOpened(result: DatabaseOpenResult): EncryptedDatabaseSession = when (result) {
++        is DatabaseOpenResult.Opened -> result.session
++        is DatabaseOpenResult.Failed -> error(
++            "SQLCipher create/open failed: failure=${result.failure}; diagnostic=${result.diagnostic}",
++        )
++    }
++}

@@ -1,0 +1,30 @@
+import sys,re,glob,os,subprocess,xml.etree.ElementTree as T
+db=glob.glob(sys.argv[1]+'/**/api-versions.xml',recursive=True)[0]
+C={}
+for c in T.parse(db).getroot().findall('class'):
+    s=int(str(c.get('since','1')).split('.')[0]); C[c.get('name')]=(s,{m.get('name'):int(str(m.get('since',s)).split('.')[0]) for m in c if m.tag in('method','field')},[m.get('name') for m in c if m.tag in('extends','implements')])
+def since(c,m,seen=()):
+    if c not in C or c in seen: return None
+    s,ms,sup=C[c]
+    if m in ms: return max(ms[m],1)
+    r=[x for x in (since(p,m,seen+(c,)) for p in sup) if x]
+    return min(r) if r else None
+for d in sys.argv[2:]:
+    fs=[f for f in glob.glob(d+'/**/*.class',recursive=True)]
+    out=subprocess.run(['javap','-c','-p','-v']+fs,capture_output=True,text=True).stdout
+    refs=0;bad=set();cur=''
+    for l in out.splitlines():
+        m=re.match(r'Classfile .*/([^/]+)\.class',l)
+        if m: cur=m[1]
+        m=re.search(r'= (Class|Methodref|InterfaceMethodref|Fieldref)\s+\S+\s+// +(.*)',l)
+        if not m: continue
+        refs+=1
+        if m[1]=='Class': c,n=m[2].strip('"'),None
+        else:
+            c,r=m[2].rsplit('.',1); n,sig=r.split(':',1); c=c.strip('"'); n=n.strip('"')
+            if m[1]!='Fieldref': n+=sig
+        v=C[c][0] if (n is None and c in C) else (since(c,n) if n else None)
+        if c in C and n and v is None: v=C[c][0]
+        if v and v>24: bad.add((cur,c,n or '',v))
+    print(d.split('universalmemoryapplication/')[-1],len(fs),'classes',refs,'refs; above API 24:',len(bad))
+    for b in sorted(bad): print('  ',b)

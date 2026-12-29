@@ -1,0 +1,242 @@
+command: ./gradlew :shared:connectedAndroidDeviceTest :shared:testAndroidHostTest :androidApp:lintDebug :androidApp:verifyReleaseArtifactIsolation --no-configuration-cache --continue --console=plain
+build variants: debug (device tests, worker app, lint), release (isolation)
+device: Google sdk_gphone16k_arm64, Android 16, API 36, page size 16384, ABI arm64-v8a
+started: 2026-12-29T15:56:52Z
+---
+> Task :androidApp:preBuild UP-TO-DATE
+> Task :androidApp:preDebugBuild UP-TO-DATE
+> Task :androidApp:generateDebugResources UP-TO-DATE
+> Task :androidApp:packageDebugResources UP-TO-DATE
+> Task :shared:androidPreBuild UP-TO-DATE
+> Task :shared:preAndroidMainBuild UP-TO-DATE
+> Task :shared:generateAndroidMainEmptyResourceFiles UP-TO-DATE
+> Task :androidApp:processDebugNavigationResources UP-TO-DATE
+> Task :androidApp:parseDebugLocalResources UP-TO-DATE
+> Task :androidApp:generateDebugRFile UP-TO-DATE
+> Task :shared:kmpPartiallyResolvedDependenciesChecker
+> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :androidApp:javaPreCompileDebug UP-TO-DATE
+> Task :androidApp:generateDebugAssets UP-TO-DATE
+> Task :androidApp:mergeDebugAssets UP-TO-DATE
+> Task :androidApp:compressDebugAssets UP-TO-DATE
+> Task :androidApp:generateDebugGlobalSynthetics UP-TO-DATE
+> Task :androidApp:checkDebugDuplicateClasses UP-TO-DATE
+> Task :androidApp:desugarDebugFileDependencies UP-TO-DATE
+> Task :androidApp:mergeExtDexDebug UP-TO-DATE
+> Task :shared:writeAndroidMainAarMetadata UP-TO-DATE
+> Task :androidApp:checkDebugAarMetadata UP-TO-DATE
+> Task :androidApp:mapDebugSourceSetPaths UP-TO-DATE
+> Task :androidApp:compileDebugNavigationResources UP-TO-DATE
+> Task :androidApp:mergeDebugResources UP-TO-DATE
+> Task :androidApp:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :androidApp:extractDeepLinksDebug UP-TO-DATE
+> Task :shared:processAndroidMainManifest UP-TO-DATE
+> Task :androidApp:processDebugMainManifest UP-TO-DATE
+> Task :androidApp:processDebugManifest UP-TO-DATE
+> Task :androidApp:processDebugManifestForPackage UP-TO-DATE
+> Task :androidApp:processDebugResources UP-TO-DATE
+> Task :androidApp:mergeDebugJniLibFolders UP-TO-DATE
+> Task :shared:mergeAndroidMainJniLibFolders UP-TO-DATE
+> Task :shared:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :shared:copyAndroidMainJniLibsProjectOnly UP-TO-DATE
+> Task :androidApp:mergeDebugNativeLibs UP-TO-DATE
+> Task :androidApp:stripDebugDebugSymbols UP-TO-DATE
+> Task :androidApp:validateSigningDebug UP-TO-DATE
+> Task :androidApp:writeDebugAppMetadata UP-TO-DATE
+> Task :androidApp:writeDebugSigningConfigVersions UP-TO-DATE
+> Task :shared:androidJar UP-TO-DATE
+> Task :shared:preAndroidDeviceTestBuild UP-TO-DATE
+> Task :shared:generateAndroidDeviceTestResources UP-TO-DATE
+> Task :shared:packageAndroidDeviceTestResources UP-TO-DATE
+> Task :shared:processAndroidDeviceTestNavigationResources UP-TO-DATE
+> Task :shared:parseAndroidDeviceTestLocalResources UP-TO-DATE
+> Task :shared:generateAndroidDeviceTestRFile UP-TO-DATE
+> Task :shared:generateAndroidDeviceTestAssets UP-TO-DATE
+> Task :shared:mergeAndroidDeviceTestAssets UP-TO-DATE
+> Task :shared:compressAndroidDeviceTestAssets UP-TO-DATE
+> Task :shared:processAndroidDeviceTestJavaRes NO-SOURCE
+> Task :shared:checkAndroidDeviceTestDuplicateClasses UP-TO-DATE
+> Task :shared:desugarAndroidDeviceTestFileDependencies UP-TO-DATE
+> Task :shared:mergeExtDexAndroidDeviceTest UP-TO-DATE
+> Task :shared:checkAndroidDeviceTestAarMetadata UP-TO-DATE
+> Task :shared:mapAndroidDeviceTestSourceSetPaths UP-TO-DATE
+> Task :shared:compileAndroidDeviceTestNavigationResources UP-TO-DATE
+> Task :shared:mergeAndroidDeviceTestResources UP-TO-DATE
+> Task :shared:mergeAndroidDeviceTestManifest UP-TO-DATE
+> Task :shared:processAndroidDeviceTestManifest UP-TO-DATE
+> Task :shared:processAndroidDeviceTestResources UP-TO-DATE
+> Task :shared:mergeAndroidDeviceTestJniLibFolders UP-TO-DATE
+> Task :shared:mergeAndroidDeviceTestNativeLibs UP-TO-DATE
+> Task :shared:stripAndroidDeviceTestDebugSymbols UP-TO-DATE
+> Task :shared:validateSigningAndroidDeviceTest UP-TO-DATE
+> Task :shared:writeAndroidDeviceTestSigningConfigVersions UP-TO-DATE
+> Task :shared:generateAndroidHostTestAssets UP-TO-DATE
+> Task :shared:preAndroidHostTestBuild UP-TO-DATE
+> Task :shared:mergeAndroidHostTestAssets UP-TO-DATE
+> Task :shared:checkAndroidHostTestAarMetadata UP-TO-DATE
+> Task :shared:mapAndroidHostTestSourceSetPaths UP-TO-DATE
+> Task :shared:generateAndroidHostTestResources UP-TO-DATE
+> Task :shared:mergeAndroidHostTestResources UP-TO-DATE
+> Task :shared:mergeAndroidHostTestManifest UP-TO-DATE
+> Task :shared:processAndroidHostTestManifest UP-TO-DATE
+> Task :shared:processAndroidHostTestResources UP-TO-DATE
+> Task :shared:packageAndroidHostTestForUnitTest UP-TO-DATE
+> Task :shared:generateAndroidHostTestConfig UP-TO-DATE
+> Task :shared:processAndroidHostTestJavaRes NO-SOURCE
+> Task :shared:checkAndroidMainAarMetadata UP-TO-DATE
+> Task :shared:extractAndroidMainAnnotations UP-TO-DATE
+> Task :androidApp:preDebugAndroidTestBuild SKIPPED
+> Task :shared:prepareLintJarForPublish UP-TO-DATE
+> Task :androidApp:extractProguardFiles UP-TO-DATE
+> Task :androidApp:preDebugUnitTestBuild UP-TO-DATE
+> Task :androidApp:preReleaseBuild UP-TO-DATE
+> Task :androidApp:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :androidApp:mergeReleaseNativeLibs UP-TO-DATE
+> Task :androidApp:stripReleaseDebugSymbols UP-TO-DATE
+> Task :androidApp:extractReleaseNativeSymbolTables UP-TO-DATE
+> Task :androidApp:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :androidApp:checkReleaseDuplicateClasses UP-TO-DATE
+> Task :androidApp:generateReleaseResources FROM-CACHE
+> Task :androidApp:packageReleaseResources
+> Task :androidApp:processReleaseNavigationResources FROM-CACHE
+> Task :androidApp:parseReleaseLocalResources FROM-CACHE
+> Task :androidApp:generateReleaseRFile FROM-CACHE
+> Task :androidApp:javaPreCompileRelease UP-TO-DATE
+> Task :shared:prepareAndroidMainArtProfile UP-TO-DATE
+> Task :androidApp:mergeReleaseArtProfile UP-TO-DATE
+> Task :androidApp:checkReleaseAarMetadata UP-TO-DATE
+> Task :androidApp:mapReleaseSourceSetPaths
+> Task :androidApp:compileReleaseNavigationResources UP-TO-DATE
+> Task :androidApp:createReleaseCompatibleScreenManifests UP-TO-DATE
+> Task :androidApp:extractDeepLinksRelease UP-TO-DATE
+> Task :androidApp:processReleaseMainManifest
+> Task :androidApp:processReleaseManifest
+> Task :androidApp:mergeReleaseStartupProfile UP-TO-DATE
+> Task :androidApp:generateReleaseAssets UP-TO-DATE
+> Task :androidApp:mergeReleaseAssets UP-TO-DATE
+> Task :androidApp:compressReleaseAssets UP-TO-DATE
+> Task :androidApp:extractReleaseVersionControlInfo UP-TO-DATE
+> Task :androidApp:mergeReleaseResources
+> Task :androidApp:collectReleaseDependencies UP-TO-DATE
+> Task :androidApp:sdkReleaseDependencyData UP-TO-DATE
+> Task :androidApp:writeReleaseAppMetadata UP-TO-DATE
+> Task :androidApp:writeReleaseSigningConfigVersions UP-TO-DATE
+> Task :androidApp:processReleaseManifestForPackage
+> Task :androidApp:processReleaseResources
+> Task :androidApp:optimizeReleaseResources
+
+> Task :shared:compileAndroidMain
+w: file://<repo>/shared/src/androidMain/kotlin/com/example/universal_memory_application/persistence/EncryptedDatabase.kt:318:62 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+w: file://<repo>/shared/src/androidMain/kotlin/com/example/universal_memory_application/persistence/EncryptedDatabase.kt:531:17 Unused return value of 'runCatching'.
+w: file://<repo>/shared/src/androidMain/kotlin/com/example/universal_memory_application/persistence/EncryptedDatabase.kt:532:17 Unused return value of 'runCatching'.
+
+> Task :shared:bundleAndroidMainClassesToCompileJar
+> Task :shared:processAndroidMainJavaRes UP-TO-DATE
+> Task :androidApp:compileDebugKotlin FROM-CACHE
+> Task :androidApp:compileDebugJavaWithJavac NO-SOURCE
+> Task :androidApp:processDebugJavaRes UP-TO-DATE
+> Task :androidApp:mergeDebugJavaResource UP-TO-DATE
+> Task :androidApp:dexBuilderDebug UP-TO-DATE
+> Task :androidApp:mergeProjectDexDebug UP-TO-DATE
+> Task :shared:bundleLibRuntimeToDirAndroidMain
+> Task :shared:compileAndroidDeviceTest FROM-CACHE
+> Task :shared:mergeAndroidDeviceTestJavaResource UP-TO-DATE
+> Task :shared:dexBuilderAndroidDeviceTest UP-TO-DATE
+> Task :shared:mergeProjectDexAndroidDeviceTest UP-TO-DATE
+> Task :shared:bundleAndroidMainClassesToRuntimeJar
+> Task :shared:mergeLibDexAndroidDeviceTest FROM-CACHE
+> Task :androidApp:mergeLibDexDebug FROM-CACHE
+> Task :shared:mergeAndroidMainJavaResource UP-TO-DATE
+> Task :shared:syncAndroidMainLibJars
+> Task :shared:bundleAndroidMainLocalLintAar
+> Task :androidApp:bundleDebugClassesToCompileJar
+> Task :shared:packageAndroidDeviceTest
+> Task :shared:createAndroidDeviceTestApkListingFileRedirect UP-TO-DATE
+> Task :shared:createFullJarAndroidMain
+> Task :shared:compileAndroidHostTest
+> Task :androidApp:generateDebugAndroidTestLintModel
+> Task :shared:testAndroidHostTest
+> Task :androidApp:generateDebugLintReportModel
+> Task :androidApp:generateDebugUnitTestLintModel
+> Task :androidApp:packageDebug
+> Task :androidApp:createDebugApkListingFileRedirect UP-TO-DATE
+> Task :androidApp:lintAnalyzeDebugUnitTest
+> Task :androidApp:lintAnalyzeDebugAndroidTest
+
+> Task :androidApp:installDebug
+Installing APK 'androidApp-debug.apk' on 'Pixel_10_Pro(AVD) - 16' for :androidApp:debug
+Installed on 1 device.
+Starting 98 tests on Pixel_10_Pro(AVD) - 16
+
+> Task :androidApp:lintAnalyzeDebug
+Pixel_10_Pro(AVD) - 16 Tests 14/98 completed. (0 skipped) (0 failed)
+> Task :shared:connectedAndroidDeviceTest
+
+Pixel_10_Pro(AVD) - 16 Tests 19/98 completed. (0 skipped) (0 failed)
+Pixel_10_Pro(AVD) - 16 Tests 21/98 completed. (0 skipped) (0 failed)
+Pixel_10_Pro(AVD) - 16 Tests 24/98 completed. (0 skipped) (0 failed)
+Pixel_10_Pro(AVD) - 16 Tests 29/98 completed. (0 skipped) (0 failed)
+Pixel_10_Pro(AVD) - 16 Tests 33/98 completed. (0 skipped) (0 failed)
+Pixel_10_Pro(AVD) - 16 Tests 39/98 completed. (0 skipped) (0 failed)
+Pixel_10_Pro(AVD) - 16 Tests 43/98 completed. (0 skipped) (0 failed)
+Pixel_10_Pro(AVD) - 16 Tests 47/98 completed. (0 skipped) (0 failed)
+Pixel_10_Pro(AVD) - 16 Tests 51/98 completed. (0 skipped) (0 failed)
+Pixel_10_Pro(AVD) - 16 Tests 62/98 completed. (0 skipped) (0 failed)
+
+com.example.universal_memory_application.persistence.SqlCipherDatabaseInstrumentedTest > api24And25LifecycleAndTypedFailures[Pixel_10_Pro(AVD) - 16] [33mSKIPPED [0m
+Pixel_10_Pro(AVD) - 16 Tests 68/98 completed. (1 skipped) (0 failed)
+Pixel_10_Pro(AVD) - 16 Tests 73/98 completed. (1 skipped) (0 failed)
+
+com.example.universal_memory_application.persistence.SqlCipherHardLinkPublicationInstrumentedTest > concurrentHardLinksYieldOneWinnerAndOneExistConflict[Pixel_10_Pro(AVD) - 16] [33mSKIPPED [0m
+
+com.example.universal_memory_application.persistence.SqlCipherHardLinkPublicationInstrumentedTest > hardLinkIsAtomicNoReplaceAndSurvivesStagingUnlink[Pixel_10_Pro(AVD) - 16] [33mSKIPPED [0m
+
+com.example.universal_memory_application.persistence.SqlCipherHardLinkPublicationInstrumentedTest > sqlCipherDatabaseCanBePublishedByHardLinkAndReopened[Pixel_10_Pro(AVD) - 16] [33mSKIPPED [0m
+Pixel_10_Pro(AVD) - 16 Tests 91/98 completed. (4 skipped) (0 failed)
+Pixel_10_Pro(AVD) - 16 Tests 93/98 completed. (4 skipped) (0 failed)
+Pixel_10_Pro(AVD) - 16 Tests 98/98 completed. (4 skipped) (0 failed)
+Finished 102 tests on Pixel_10_Pro(AVD) - 16
+
+> Task :shared:generateAndroidHostTestLintModel
+> Task :shared:mergeAndroidMainGeneratedProguardFiles UP-TO-DATE
+> Task :shared:exportAndroidMainConsumerProguardFiles UP-TO-DATE
+> Task :androidApp:compileReleaseKotlin
+> Task :androidApp:compileReleaseJavaWithJavac NO-SOURCE
+> Task :androidApp:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :androidApp:processReleaseJavaRes UP-TO-DATE
+> Task :androidApp:mergeReleaseJavaResource UP-TO-DATE
+> Task :androidApp:generateReleaseLintVitalReportModel
+> Task :androidApp:expandReleaseArtProfileWildcards
+> Task :shared:lintAnalyzeAndroidHostTest
+
+> Task :androidApp:lintReportDebug
+Wrote HTML report to file://<repo>/androidApp/build/reports/lint-results-debug.html
+Wrote SARIF report to file://<repo>/androidApp/build/reports/lint-results-debug.sarif
+
+> Task :androidApp:lintDebug
+> Task :androidApp:lintVitalAnalyzeRelease
+> Task :androidApp:lintVitalReportRelease
+> Task :androidApp:lintVitalRelease
+> Task :androidApp:produceReleaseComposeMapping
+> Task :androidApp:reportReleaseComposeMappingErrors
+> Task :androidApp:minifyReleaseWithR8
+> Task :androidApp:mergeReleaseComposeMapping UP-TO-DATE
+> Task :androidApp:compileReleaseArtProfile UP-TO-DATE
+> Task :androidApp:packageRelease
+> Task :androidApp:createReleaseApkListingFileRedirect UP-TO-DATE
+> Task :androidApp:assembleRelease
+> Task :androidApp:verifyReleaseArtifactIsolation
+
+[Incubating] Problems report is available at: file://<repo>/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 4m 44s
+161 actionable tasks: 44 executed, 8 from cache, 109 up-to-date
+---
+finished: 2026-12-29T16:01:37Z
+exit status: 0

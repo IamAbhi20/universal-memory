@@ -1,0 +1,16 @@
+for a in androidApp/build/outputs/apk/debug/androidApp-debug.apk androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk; do
+ echo "== $a"; shasum -a 256 $a; "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 $a; r=$?; echo "zipalign exit=$r"; [ $r = 0 ] || F=1
+ python3 -I - $a <<'P' || F=1
+import struct,sys,zipfile
+bad=0
+with zipfile.ZipFile(sys.argv[1]) as z:
+    for n in sorted(x for x in z.namelist() if x.endswith('.so')):
+        b=z.read(n); c=b[4]==2; f='<Q' if c else '<I'
+        o,=struct.unpack_from(f,b,32 if c else 28); e,k=struct.unpack_from('<HH',b,54 if c else 42)
+        al={struct.unpack_from(f,b,o+i*e+(48 if c else 28))[0] for i in range(k) if struct.unpack_from('<I',b,o+i*e)[0]==1}
+        ok=all(x>=0x4000 for x in al); bad|=not ok; print(n,'PT_LOAD align',[hex(x) for x in al],'OK' if ok else 'FAIL')
+sys.exit(bad)
+P
+done
+echo "== API levels above 24"; python3 -I "$APICHECK" "$ANDROID_HOME/platforms/android-37.1" shared/build/classes/kotlin/android/main androidApp/build/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes
+exit ${F:-0}

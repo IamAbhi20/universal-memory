@@ -1,0 +1,605 @@
+command: ./gradlew :shared:connectedAndroidDeviceTest with fixes F1, F2, F3, F4 and F8 deliberately disabled (failures expected)
+started: 2026-12-29T15:55:06Z
+Reusing configuration cache.
+> Task :androidApp:preBuild UP-TO-DATE
+> Task :androidApp:preDebugBuild UP-TO-DATE
+> Task :androidApp:generateDebugAssets UP-TO-DATE
+> Task :shared:generateAndroidDeviceTestAssets UP-TO-DATE
+> Task :shared:androidPreBuild UP-TO-DATE
+> Task :shared:preAndroidMainBuild UP-TO-DATE
+> Task :androidApp:generateDebugResources UP-TO-DATE
+> Task :shared:generateAndroidMainEmptyResourceFiles UP-TO-DATE
+> Task :androidApp:generateDebugGlobalSynthetics UP-TO-DATE
+> Task :androidApp:javaPreCompileDebug UP-TO-DATE
+> Task :shared:androidJar UP-TO-DATE
+> Task :shared:kmpPartiallyResolvedDependenciesChecker
+> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :androidApp:desugarDebugFileDependencies UP-TO-DATE
+> Task :shared:processAndroidDeviceTestJavaRes NO-SOURCE
+> Task :androidApp:packageDebugResources UP-TO-DATE
+> Task :shared:writeAndroidMainAarMetadata UP-TO-DATE
+> Task :androidApp:mapDebugSourceSetPaths UP-TO-DATE
+> Task :androidApp:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :androidApp:extractDeepLinksDebug UP-TO-DATE
+> Task :androidApp:mergeDebugJniLibFolders UP-TO-DATE
+> Task :shared:mergeAndroidMainJniLibFolders UP-TO-DATE
+> Task :shared:processAndroidMainManifest UP-TO-DATE
+> Task :androidApp:checkDebugDuplicateClasses UP-TO-DATE
+> Task :shared:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :shared:copyAndroidMainJniLibsProjectOnly UP-TO-DATE
+> Task :androidApp:processDebugNavigationResources UP-TO-DATE
+> Task :androidApp:mergeDebugAssets UP-TO-DATE
+> Task :androidApp:compressDebugAssets UP-TO-DATE
+> Task :androidApp:mergeDebugResources UP-TO-DATE
+> Task :androidApp:parseDebugLocalResources UP-TO-DATE
+> Task :androidApp:validateSigningDebug UP-TO-DATE
+> Task :androidApp:compileDebugNavigationResources UP-TO-DATE
+> Task :androidApp:writeDebugAppMetadata UP-TO-DATE
+> Task :androidApp:generateDebugRFile UP-TO-DATE
+> Task :shared:preAndroidDeviceTestBuild UP-TO-DATE
+> Task :shared:processAndroidDeviceTestNavigationResources UP-TO-DATE
+> Task :shared:generateAndroidDeviceTestResources UP-TO-DATE
+> Task :shared:packageAndroidDeviceTestResources UP-TO-DATE
+> Task :androidApp:checkDebugAarMetadata UP-TO-DATE
+> Task :shared:mergeAndroidDeviceTestAssets UP-TO-DATE
+> Task :androidApp:writeDebugSigningConfigVersions UP-TO-DATE
+> Task :shared:desugarAndroidDeviceTestFileDependencies UP-TO-DATE
+> Task :shared:parseAndroidDeviceTestLocalResources UP-TO-DATE
+> Task :shared:compressAndroidDeviceTestAssets UP-TO-DATE
+> Task :shared:generateAndroidDeviceTestRFile UP-TO-DATE
+> Task :shared:checkAndroidDeviceTestAarMetadata UP-TO-DATE
+> Task :shared:mapAndroidDeviceTestSourceSetPaths UP-TO-DATE
+> Task :shared:checkAndroidDeviceTestDuplicateClasses UP-TO-DATE
+> Task :shared:compileAndroidDeviceTestNavigationResources UP-TO-DATE
+> Task :shared:mergeAndroidDeviceTestResources UP-TO-DATE
+> Task :shared:validateSigningAndroidDeviceTest UP-TO-DATE
+> Task :androidApp:mergeExtDexDebug UP-TO-DATE
+> Task :shared:mergeAndroidDeviceTestJniLibFolders UP-TO-DATE
+> Task :shared:mergeExtDexAndroidDeviceTest UP-TO-DATE
+> Task :shared:writeAndroidDeviceTestSigningConfigVersions UP-TO-DATE
+> Task :androidApp:mergeDebugNativeLibs UP-TO-DATE
+> Task :androidApp:stripDebugDebugSymbols UP-TO-DATE
+> Task :shared:mergeAndroidDeviceTestNativeLibs UP-TO-DATE
+> Task :shared:stripAndroidDeviceTestDebugSymbols UP-TO-DATE
+> Task :androidApp:processDebugMainManifest UP-TO-DATE
+> Task :shared:mergeAndroidDeviceTestManifest UP-TO-DATE
+> Task :androidApp:processDebugManifest UP-TO-DATE
+> Task :shared:processAndroidDeviceTestManifest UP-TO-DATE
+> Task :androidApp:processDebugManifestForPackage UP-TO-DATE
+> Task :shared:processAndroidDeviceTestResources UP-TO-DATE
+> Task :androidApp:processDebugResources UP-TO-DATE
+
+> Task :shared:compileAndroidMain
+w: file://<repo>/shared/src/androidMain/kotlin/com/example/universal_memory_application/persistence/EncryptedDatabase.kt:316:62 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+w: file://<repo>/shared/src/androidMain/kotlin/com/example/universal_memory_application/persistence/EncryptedDatabase.kt:396:25 Expression is unused.
+w: file://<repo>/shared/src/androidMain/kotlin/com/example/universal_memory_application/persistence/EncryptedDatabase.kt:529:17 Unused return value of 'runCatching'.
+w: file://<repo>/shared/src/androidMain/kotlin/com/example/universal_memory_application/persistence/EncryptedDatabase.kt:530:17 Unused return value of 'runCatching'.
+
+> Task :shared:processAndroidMainJavaRes UP-TO-DATE
+> Task :shared:mergeAndroidDeviceTestJavaResource UP-TO-DATE
+> Task :shared:bundleAndroidMainClassesToCompileJar
+> Task :shared:bundleLibRuntimeToDirAndroidMain
+> Task :androidApp:compileDebugKotlin
+> Task :androidApp:processDebugJavaRes UP-TO-DATE
+> Task :androidApp:compileDebugJavaWithJavac NO-SOURCE
+> Task :androidApp:dexBuilderDebug UP-TO-DATE
+> Task :androidApp:mergeProjectDexDebug UP-TO-DATE
+> Task :androidApp:mergeDebugJavaResource UP-TO-DATE
+> Task :shared:mergeLibDexAndroidDeviceTest
+> Task :androidApp:mergeLibDexDebug
+> Task :androidApp:packageDebug
+> Task :androidApp:createDebugApkListingFileRedirect UP-TO-DATE
+
+> Task :shared:compileAndroidDeviceTest
+w: file://<repo>/shared/src/androidDeviceTest/kotlin/com/example/universal_memory_application/persistence/DatabaseMigrationTransactionInstrumentedTest.kt:28:19 'class InstrumentationRegistry : Any' is deprecated. Deprecated in Java.
+w: file://<repo>/shared/src/androidDeviceTest/kotlin/com/example/universal_memory_application/persistence/DatabaseMigrationTransactionInstrumentedTest.kt:28:43 'static fun getInstrumentation(): Instrumentation!' is deprecated. Deprecated in Java.
+w: file://<repo>/shared/src/androidDeviceTest/kotlin/com/example/universal_memory_application/persistence/DatabasePreservationInstrumentedTest.kt:24:19 'class InstrumentationRegistry : Any' is deprecated. Deprecated in Java.
+w: file://<repo>/shared/src/androidDeviceTest/kotlin/com/example/universal_memory_application/persistence/DatabasePreservationInstrumentedTest.kt:24:43 'static fun getInstrumentation(): Instrumentation!' is deprecated. Deprecated in Java.
+w: file://<repo>/shared/src/androidDeviceTest/kotlin/com/example/universal_memory_application/persistence/DatabasePreservationInstrumentedTest.kt:90:9 Unused return value of 'runCatching'.
+w: file://<repo>/shared/src/androidDeviceTest/kotlin/com/example/universal_memory_application/persistence/DatabaseSecurityRegressionInstrumentedTest.kt:31:19 'class InstrumentationRegistry : Any' is deprecated. Deprecated in Java.
+w: file://<repo>/shared/src/androidDeviceTest/kotlin/com/example/universal_memory_application/persistence/DatabaseSecurityRegressionInstrumentedTest.kt:31:43 'static fun getInstrumentation(): Instrumentation!' is deprecated. Deprecated in Java.
+w: file://<repo>/shared/src/androidDeviceTest/kotlin/com/example/universal_memory_application/persistence/DatabaseSecurityRegressionInstrumentedTest.kt:226:9 Unused return value of 'runCatching'.
+w: file://<repo>/shared/src/androidDeviceTest/kotlin/com/example/universal_memory_application/persistence/DatabaseSessionCloseInstrumentedTest.kt:30:19 'class InstrumentationRegistry : Any' is deprecated. Deprecated in Java.
+w: file://<repo>/shared/src/androidDeviceTest/kotlin/com/example/universal_memory_application/persistence/DatabaseSessionCloseInstrumentedTest.kt:30:43 'static fun getInstrumentation(): Instrumentation!' is deprecated. Deprecated in Java.
+w: file://<repo>/shared/src/androidDeviceTest/kotlin/com/example/universal_memory_application/persistence/SqlCipherDatabaseInstrumentedTest.kt:32:19 'class InstrumentationRegistry : Any' is deprecated. Deprecated in Java.
+w: file://<repo>/shared/src/androidDeviceTest/kotlin/com/example/universal_memory_application/persistence/SqlCipherDatabaseInstrumentedTest.kt:32:43 'static fun getInstrumentation(): Instrumentation!' is deprecated. Deprecated in Java.
+w: file://<repo>/shared/src/androidDeviceTest/kotlin/com/example/universal_memory_application/persistence/SqlCipherHardLinkPublicationInstrumentedTest.kt:32:19 'class InstrumentationRegistry : Any' is deprecated. Deprecated in Java.
+w: file://<repo>/shared/src/androidDeviceTest/kotlin/com/example/universal_memory_application/persistence/SqlCipherHardLinkPublicationInstrumentedTest.kt:32:43 'static fun getInstrumentation(): Instrumentation!' is deprecated. Deprecated in Java.
+
+> Task :shared:dexBuilderAndroidDeviceTest UP-TO-DATE
+> Task :shared:mergeProjectDexAndroidDeviceTest UP-TO-DATE
+> Task :shared:packageAndroidDeviceTest
+> Task :shared:createAndroidDeviceTestApkListingFileRedirect UP-TO-DATE
+
+> Task :androidApp:installDebug
+Installing APK 'androidApp-debug.apk' on 'Pixel_10_Pro(AVD) - 16' for :androidApp:debug
+Installed on 1 device.
+Starting 23 tests on Pixel_10_Pro(AVD) - 16
+
+com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest > repeatedAndConcurrentCloseReleaseTheLeaseOnce[Pixel_10_Pro(AVD) - 16] [31mFAILED [0m
+	java.util.concurrent.ExecutionException: java.lang.IllegalStateException: attempt to re-open an already-closed object: SQLiteDatabase: /data/user/0/com.example.universal_memory_application.shared.test/databases/scr6-close-384964491974.db
+	at java.util.concurrent.FutureTask.report(FutureTask.java:122)
+
+com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest > exclusiveLockWaitsForAFailedTransactionToRollBack[Pixel_10_Pro(AVD) - 16] [31mFAILED [0m
+	java.lang.AssertionError: exclusive lock granted while the database was in use expected null, but was:<com.example.universal_memory_application.persistence.DatabaseLifecycleFileLockProvider$ExclusiveLease@538de5>
+	at org.junit.Assert.fail(Assert.java:89)
+
+com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest > exclusiveLockWaitsForTheTransactionToCommit[Pixel_10_Pro(AVD) - 16] [31mFAILED [0m
+	java.lang.AssertionError: exclusive lock granted while the database was in use expected null, but was:<com.example.universal_memory_application.persistence.DatabaseLifecycleFileLockProvider$ExclusiveLease@285a55b>
+	at org.junit.Assert.fail(Assert.java:89)
+
+com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest > closingInsideATransactionNeitherDeadlocksNorReleasesEarly[Pixel_10_Pro(AVD) - 16] [31mFAILED [0m
+	java.lang.IllegalStateException: attempt to re-open an already-closed object: SQLiteDatabase: /data/user/0/com.example.universal_memory_application.shared.test/databases/scr6-close-392755562478.db
+	at net.zetetic.database.sqlcipher.SQLiteClosable.acquireReference(SQLiteClosable.java:59)
+Pixel_10_Pro(AVD) - 16 Tests 4/23 completed. (0 skipped) (4 failed)
+
+com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest > migrationCannotStartUntilTheTransactionEnds[Pixel_10_Pro(AVD) - 16] [31mFAILED [0m
+	java.lang.AssertionError: Expected value to be of type <com.example.universal_memory_application.persistence.DatabaseMigrationStartResult$Rejected (Kotlin reflection is not available)>, actual <class com.example.universal_memory_application.persistence.DatabaseMigrationStartResult$Acquired (Kotlin reflection is not available)>.
+	at org.junit.Assert.fail(Assert.java:89)
+
+com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest > operationsRacingWithCloseEitherFinishOrAreRefused[Pixel_10_Pro(AVD) - 16] [31mFAILED [0m
+	java.util.concurrent.ExecutionException: org.junit.ComparisonFailure: expected:<[Session is closed]> but was:<[Cannot perform this operation because the connection pool has been closed.]>
+	at java.util.concurrent.FutureTask.report(FutureTask.java:122)
+
+com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest > keyIsConsumedByFailedOperationsToo[Pixel_10_Pro(AVD) - 16] [31mFAILED [0m
+	java.lang.AssertionError: . Expected value to be of type <com.example.universal_memory_application.persistence.DatabaseOpenResult$Failed (Kotlin reflection is not available)>, actual <class com.example.universal_memory_application.persistence.DatabaseOpenResult$Opened (Kotlin reflection is not available)>.
+	at org.junit.Assert.fail(Assert.java:89)
+
+> Task :shared:connectedAndroidDeviceTest
+
+Pixel_10_Pro(AVD) - 16 Tests 8/23 completed. (0 skipped) (7 failed)
+
+com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest > unusableKeysCannotOpenEncryptedOrPlaintextDatabases[Pixel_10_Pro(AVD) - 16] [31mFAILED [0m
+	java.lang.AssertionError: empty Failed(failure=CorruptOrWrongKey, diagnostic=DatabaseDiagnostic(stage=existing_database_open, exceptionClass=net.zetetic.database.sqlcipher.SQLiteNotADatabaseException, sanitizedMessage=Database operation failed, causeChain=[net.zetetic.database.sqlcipher.SQLiteNotADatabaseException]), databasePublished=false) expected:<InvalidKeyMaterial> but was:<CorruptOrWrongKey>
+	at org.junit.Assert.fail(Assert.java:89)
+
+com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest > keyBytesAreMovedOutOfTheCallersArray[Pixel_10_Pro(AVD) - 16] [31mFAILED [0m
+	java.lang.AssertionError: . Expected value to be of type <com.example.universal_memory_application.persistence.DatabaseOpenResult$Failed (Kotlin reflection is not available)>, actual <class com.example.universal_memory_application.persistence.DatabaseOpenResult$Opened (Kotlin reflection is not available)>.
+	at org.junit.Assert.fail(Assert.java:89)
+
+com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest > rejectedConcurrentUseDoesNotDamageTheKeyInUse[Pixel_10_Pro(AVD) - 16] [31mFAILED [0m
+	java.lang.AssertionError: expected an open session expected null, but was:<Failed(failure=UnreadableOrIncompatibleDatabase, diagnostic=DatabaseDiagnostic(stage=creation_lock, exceptionClass=java.lang.AssertionError, sanitizedMessage=null, causeChain=[java.lang.AssertionError]), databasePublished=false)>
+	at org.junit.Assert.fail(Assert.java:89)
+Pixel_10_Pro(AVD) - 16 Tests 14/23 completed. (0 skipped) (10 failed)
+
+com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest > failuresNeverLogTheDatabaseNameOrPath[Pixel_10_Pro(AVD) - 16] [31mFAILED [0m
+	java.lang.AssertionError: sanitized diagnostics are missing, so this test proves nothing
+	at org.junit.Assert.fail(Assert.java:89)
+
+com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest > unusableKeysAreRejectedBeforeAnyFileIsCreated[Pixel_10_Pro(AVD) - 16] [31mFAILED [0m
+	java.lang.AssertionError: empty. Expected value to be of type <com.example.universal_memory_application.persistence.DatabaseOpenResult$Failed (Kotlin reflection is not available)>, actual <class com.example.universal_memory_application.persistence.DatabaseOpenResult$Opened (Kotlin reflection is not available)>.
+	at org.junit.Assert.fail(Assert.java:89)
+
+com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest > consumedKeyCannotCreateOrOpenAnything[Pixel_10_Pro(AVD) - 16] [31mFAILED [0m
+	java.lang.AssertionError:  Failed(failure=CorruptOrWrongKey, diagnostic=DatabaseDiagnostic(stage=existing_database_open, exceptionClass=net.zetetic.database.sqlcipher.SQLiteNotADatabaseException, sanitizedMessage=Database operation failed, causeChain=[net.zetetic.database.sqlcipher.SQLiteNotADatabaseException]), databasePublished=false) expected:<KeyAlreadyConsumed> but was:<CorruptOrWrongKey>
+	at org.junit.Assert.fail(Assert.java:89)
+Pixel_10_Pro(AVD) - 16 Tests 19/23 completed. (0 skipped) (13 failed)
+
+com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest > plaintextStagingDatabaseIsNeverPublished[Pixel_10_Pro(AVD) - 16] [31mFAILED [0m
+	java.lang.AssertionError:  Failed(failure=PublishedDatabaseValidationFailed, diagnostic=DatabaseDiagnostic(stage=existing_database_open, exceptionClass=net.zetetic.database.sqlcipher.SQLiteNotADatabaseException, sanitizedMessage=Database operation failed, causeChain=[net.zetetic.database.sqlcipher.SQLiteNotADatabaseException]), databasePublished=true) expected:<EncryptionNotApplied> but was:<PublishedDatabaseValidationFailed>
+	at org.junit.Assert.fail(Assert.java:89)
+
+com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest > openingADatabaseCannotDeleteAnotherDatabasesFiles[Pixel_10_Pro(AVD) - 16] [31mFAILED [0m
+	java.lang.AssertionError: -journal. Expected value to be of type <com.example.universal_memory_application.persistence.DatabaseOpenResult$Failed (Kotlin reflection is not available)>, actual <class com.example.universal_memory_application.persistence.DatabaseOpenResult$Opened (Kotlin reflection is not available)>.
+	at org.junit.Assert.fail(Assert.java:89)
+Pixel_10_Pro(AVD) - 16 Tests 23/23 completed. (0 skipped) (15 failed)
+Tests on Pixel_10_Pro(AVD) - 16 failed: There was 15 failure(s).
+Finished 23 tests on Pixel_10_Pro(AVD) - 16
+Execute com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.repeatedAndConcurrentCloseReleaseTheLeaseOnce: FAILED
+java.lang.IllegalStateException: java.util.concurrent.ExecutionException: java.lang.IllegalStateException: attempt to re-open an already-closed object: SQLiteDatabase: /data/user/0/com.example.universal_memory_application.shared.test/databases/scr6-close-384964491974.db
+at java.util.concurrent.FutureTask.report(FutureTask.java:122)
+at java.util.concurrent.FutureTask.get(FutureTask.java:205)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest$PausedTransaction.finish(DatabaseSessionCloseInstrumentedTest.kt:167)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.repeatedAndConcurrentCloseReleaseTheLeaseOnce(DatabaseSessionCloseInstrumentedTest.kt:106)
+... 33 trimmed
+Caused by: java.lang.IllegalStateException: attempt to re-open an already-closed object: SQLiteDatabase: /data/user/0/com.example.universal_memory_application.shared.test/databases/scr6-close-384964491974.db
+at net.zetetic.database.sqlcipher.SQLiteClosable.acquireReference(SQLiteClosable.java:59)
+at net.zetetic.database.sqlcipher.SQLiteDatabase.executeSql(SQLiteDatabase.java:2003)
+at net.zetetic.database.sqlcipher.SQLiteDatabase.execSQL(SQLiteDatabase.java:1978)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.writeProbe$lambda$0(EncryptedDatabase.kt:186)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase$$ExternalSyntheticLambda5.invoke(D8$$SyntheticClass:0)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.operation(EncryptedDatabase.kt:291)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.writeProbe(EncryptedDatabase.kt:185)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest$PausedTransaction.lambda$0$0(DatabaseSessionCloseInstrumentedTest.kt:158)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest$PausedTransaction$$ExternalSyntheticLambda1.invoke(D8$$SyntheticClass:0)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.runTransaction$lambda$0(EncryptedDatabase.kt:204)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase$$ExternalSyntheticLambda4.invoke(D8$$SyntheticClass:0)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.operation(EncryptedDatabase.kt:291)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.runTransaction(EncryptedDatabase.kt:200)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.transaction(EncryptedDatabase.kt:197)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest$PausedTransaction._init_$lambda$0(DatabaseSessionCloseInstrumentedTest.kt:154)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest$PausedTransaction$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:520)
+at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1154)
+at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:652)
+at java.lang.Thread.run(Thread.java:1563)
+Suppressed: java.lang.IllegalStateException: attempt to re-open an already-closed object: SQLiteDatabase: /data/user/0/com.example.universal_memory_application.shared.test/databases/scr6-close-384964491974.db
+at net.zetetic.database.sqlcipher.SQLiteClosable.acquireReference(SQLiteClosable.java:59)
+at net.zetetic.database.sqlcipher.SQLiteDatabase.endTransaction(SQLiteDatabase.java:596)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.runTransaction$lambda$0(EncryptedDatabase.kt:211)
+... 11 more
+
+java.util.concurrent.ExecutionException: java.lang.IllegalStateException: attempt to re-open an already-closed object: SQLiteDatabase: /data/user/0/com.example.universal_memory_application.shared.test/databases/scr6-close-384964491974.db
+at java.util.concurrent.FutureTask.report(FutureTask.java:122)
+at java.util.concurrent.FutureTask.get(FutureTask.java:205)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest$PausedTransaction.finish(DatabaseSessionCloseInstrumentedTest.kt:167)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.repeatedAndConcurrentCloseReleaseTheLeaseOnce(DatabaseSessionCloseInstrumentedTest.kt:106)
+... 33 trimmed
+Caused by: java.lang.IllegalStateException: attempt to re-open an already-closed object: SQLiteDatabase: /data/user/0/com.example.universal_memory_application.shared.test/databases/scr6-close-384964491974.db
+at net.zetetic.database.sqlcipher.SQLiteClosable.acquireReference(SQLiteClosable.java:59)
+at net.zetetic.database.sqlcipher.SQLiteDatabase.executeSql(SQLiteDatabase.java:2003)
+at net.zetetic.database.sqlcipher.SQLiteDatabase.execSQL(SQLiteDatabase.java:1978)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.writeProbe$lambda$0(EncryptedDatabase.kt:186)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase$$ExternalSyntheticLambda5.invoke(D8$$SyntheticClass:0)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.operation(EncryptedDatabase.kt:291)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.writeProbe(EncryptedDatabase.kt:185)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest$PausedTransaction.lambda$0$0(DatabaseSessionCloseInstrumentedTest.kt:158)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest$PausedTransaction$$ExternalSyntheticLambda1.invoke(D8$$SyntheticClass:0)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.runTransaction$lambda$0(EncryptedDatabase.kt:204)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase$$ExternalSyntheticLambda4.invoke(D8$$SyntheticClass:0)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.operation(EncryptedDatabase.kt:291)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.runTransaction(EncryptedDatabase.kt:200)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.transaction(EncryptedDatabase.kt:197)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest$PausedTransaction._init_$lambda$0(DatabaseSessionCloseInstrumentedTest.kt:154)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest$PausedTransaction$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:520)
+at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1154)
+at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:652)
+at java.lang.Thread.run(Thread.java:1563)
+Suppressed: java.lang.IllegalStateException: attempt to re-open an already-closed object: SQLiteDatabase: /data/user/0/com.example.universal_memory_application.shared.test/databases/scr6-close-384964491974.db
+at net.zetetic.database.sqlcipher.SQLiteClosable.acquireReference(SQLiteClosable.java:59)
+at net.zetetic.database.sqlcipher.SQLiteDatabase.endTransaction(SQLiteDatabase.java:596)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.runTransaction$lambda$0(EncryptedDatabase.kt:211)
+... 11 more
+Execute com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.exclusiveLockWaitsForAFailedTransactionToRollBack: FAILED
+java.lang.AssertionError: java.lang.AssertionError: exclusive lock granted while the database was in use expected null, but was:<com.example.universal_memory_application.persistence.DatabaseLifecycleFileLockProvider$ExclusiveLease@538de5>
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotNull(Assert.java:756)
+at org.junit.Assert.assertNull(Assert.java:738)
+at kotlin.test.junit.JUnitAsserter.assertNull(JUnitSupport.kt:52)
+at kotlin.test.AssertionsKt__AssertionsKt.assertNull(Assertions.kt:323)
+at kotlin.test.AssertionsKt.assertNull(Unknown Source:1)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.assertExclusiveLockHeldBack(DatabaseSessionCloseInstrumentedTest.kt:172)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.exclusiveLockWaitsForAFailedTransactionToRollBack(DatabaseSessionCloseInstrumentedTest.kt:64)
+
+java.lang.AssertionError: exclusive lock granted while the database was in use expected null, but was:<com.example.universal_memory_application.persistence.DatabaseLifecycleFileLockProvider$ExclusiveLease@538de5>
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotNull(Assert.java:756)
+at org.junit.Assert.assertNull(Assert.java:738)
+at kotlin.test.junit.JUnitAsserter.assertNull(JUnitSupport.kt:52)
+at kotlin.test.AssertionsKt__AssertionsKt.assertNull(Assertions.kt:323)
+at kotlin.test.AssertionsKt.assertNull(Unknown Source:1)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.assertExclusiveLockHeldBack(DatabaseSessionCloseInstrumentedTest.kt:172)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.exclusiveLockWaitsForAFailedTransactionToRollBack(DatabaseSessionCloseInstrumentedTest.kt:64)
+Execute com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.exclusiveLockWaitsForTheTransactionToCommit: FAILED
+java.lang.AssertionError: java.lang.AssertionError: exclusive lock granted while the database was in use expected null, but was:<com.example.universal_memory_application.persistence.DatabaseLifecycleFileLockProvider$ExclusiveLease@285a55b>
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotNull(Assert.java:756)
+at org.junit.Assert.assertNull(Assert.java:738)
+at kotlin.test.junit.JUnitAsserter.assertNull(JUnitSupport.kt:52)
+at kotlin.test.AssertionsKt__AssertionsKt.assertNull(Assertions.kt:323)
+at kotlin.test.AssertionsKt.assertNull(Unknown Source:1)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.assertExclusiveLockHeldBack(DatabaseSessionCloseInstrumentedTest.kt:172)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.exclusiveLockWaitsForTheTransactionToCommit(DatabaseSessionCloseInstrumentedTest.kt:51)
+
+java.lang.AssertionError: exclusive lock granted while the database was in use expected null, but was:<com.example.universal_memory_application.persistence.DatabaseLifecycleFileLockProvider$ExclusiveLease@285a55b>
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotNull(Assert.java:756)
+at org.junit.Assert.assertNull(Assert.java:738)
+at kotlin.test.junit.JUnitAsserter.assertNull(JUnitSupport.kt:52)
+at kotlin.test.AssertionsKt__AssertionsKt.assertNull(Assertions.kt:323)
+at kotlin.test.AssertionsKt.assertNull(Unknown Source:1)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.assertExclusiveLockHeldBack(DatabaseSessionCloseInstrumentedTest.kt:172)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.exclusiveLockWaitsForTheTransactionToCommit(DatabaseSessionCloseInstrumentedTest.kt:51)
+Execute com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.closingInsideATransactionNeitherDeadlocksNorReleasesEarly: FAILED
+java.lang.IllegalStateException: java.lang.IllegalStateException: attempt to re-open an already-closed object: SQLiteDatabase: /data/user/0/com.example.universal_memory_application.shared.test/databases/scr6-close-392755562478.db
+at net.zetetic.database.sqlcipher.SQLiteClosable.acquireReference(SQLiteClosable.java:59)
+at net.zetetic.database.sqlcipher.SQLiteDatabase.executeSql(SQLiteDatabase.java:2003)
+at net.zetetic.database.sqlcipher.SQLiteDatabase.execSQL(SQLiteDatabase.java:1978)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.writeProbe$lambda$0(EncryptedDatabase.kt:186)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase$$ExternalSyntheticLambda5.invoke(D8$$SyntheticClass:0)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.operation(EncryptedDatabase.kt:291)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.writeProbe(EncryptedDatabase.kt:185)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.closingInsideATransactionNeitherDeadlocksNorReleasesEarly$lambda$0(DatabaseSessionCloseInstrumentedTest.kt:93)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest$$ExternalSyntheticLambda5.invoke(D8$$SyntheticClass:0)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.runTransaction$lambda$0(EncryptedDatabase.kt:204)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase$$ExternalSyntheticLambda4.invoke(D8$$SyntheticClass:0)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.operation(EncryptedDatabase.kt:291)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.runTransaction(EncryptedDatabase.kt:200)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.transaction(EncryptedDatabase.kt:197)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.closingInsideATransactionNeitherDeadlocksNorReleasesEarly(DatabaseSessionCloseInstrumentedTest.kt:91)
+Suppressed: java.lang.IllegalStateException: attempt to re-open an already-closed object: SQLiteDatabase: /data/user/0/com.example.universal_memory_application.shared.test/databases/scr6-close-392755562478.db
+at net.zetetic.database.sqlcipher.SQLiteClosable.acquireReference(SQLiteClosable.java:59)
+at net.zetetic.database.sqlcipher.SQLiteDatabase.endTransaction(SQLiteDatabase.java:596)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.runTransaction$lambda$0(EncryptedDatabase.kt:211)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase$$ExternalSyntheticLambda4.invoke(D8$$SyntheticClass:0)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.operation(EncryptedDatabase.kt:291)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.runTransaction(EncryptedDatabase.kt:200)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.transaction(EncryptedDatabase.kt:197)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.closingInsideATransactionNeitherDeadlocksNorReleasesEarly(DatabaseSessionCloseInstrumentedTest.kt:91)
+
+java.lang.IllegalStateException: attempt to re-open an already-closed object: SQLiteDatabase: /data/user/0/com.example.universal_memory_application.shared.test/databases/scr6-close-392755562478.db
+at net.zetetic.database.sqlcipher.SQLiteClosable.acquireReference(SQLiteClosable.java:59)
+at net.zetetic.database.sqlcipher.SQLiteDatabase.executeSql(SQLiteDatabase.java:2003)
+at net.zetetic.database.sqlcipher.SQLiteDatabase.execSQL(SQLiteDatabase.java:1978)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.writeProbe$lambda$0(EncryptedDatabase.kt:186)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase$$ExternalSyntheticLambda5.invoke(D8$$SyntheticClass:0)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.operation(EncryptedDatabase.kt:291)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.writeProbe(EncryptedDatabase.kt:185)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.closingInsideATransactionNeitherDeadlocksNorReleasesEarly$lambda$0(DatabaseSessionCloseInstrumentedTest.kt:93)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest$$ExternalSyntheticLambda5.invoke(D8$$SyntheticClass:0)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.runTransaction$lambda$0(EncryptedDatabase.kt:204)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase$$ExternalSyntheticLambda4.invoke(D8$$SyntheticClass:0)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.operation(EncryptedDatabase.kt:291)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.runTransaction(EncryptedDatabase.kt:200)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.transaction(EncryptedDatabase.kt:197)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.closingInsideATransactionNeitherDeadlocksNorReleasesEarly(DatabaseSessionCloseInstrumentedTest.kt:91)
+Suppressed: java.lang.IllegalStateException: attempt to re-open an already-closed object: SQLiteDatabase: /data/user/0/com.example.universal_memory_application.shared.test/databases/scr6-close-392755562478.db
+at net.zetetic.database.sqlcipher.SQLiteClosable.acquireReference(SQLiteClosable.java:59)
+at net.zetetic.database.sqlcipher.SQLiteDatabase.endTransaction(SQLiteDatabase.java:596)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.runTransaction$lambda$0(EncryptedDatabase.kt:211)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase$$ExternalSyntheticLambda4.invoke(D8$$SyntheticClass:0)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.operation(EncryptedDatabase.kt:291)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.runTransaction(EncryptedDatabase.kt:200)
+at com.example.universal_memory_application.persistence.SqlCipherDatabase.transaction(EncryptedDatabase.kt:197)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.closingInsideATransactionNeitherDeadlocksNorReleasesEarly(DatabaseSessionCloseInstrumentedTest.kt:91)
+Execute com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.migrationCannotStartUntilTheTransactionEnds: FAILED
+java.lang.AssertionError: java.lang.AssertionError: Expected value to be of type <com.example.universal_memory_application.persistence.DatabaseMigrationStartResult$Rejected (Kotlin reflection is not available)>, actual <class com.example.universal_memory_application.persistence.DatabaseMigrationStartResult$Acquired (Kotlin reflection is not available)>.
+at org.junit.Assert.fail(Assert.java:89)
+at kotlin.test.junit.JUnitAsserter.fail(JUnitSupport.kt:56)
+at kotlin.test.Asserter.assertTrue(Assertions.kt:1558)
+at kotlin.test.AssertionsKt__AssertionsKt.assertIsOfType(Assertions.kt:242)
+at kotlin.test.AssertionsKt.assertIsOfType(Unknown Source:1)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.migrationCannotStartUntilTheTransactionEnds(DatabaseSessionCloseInstrumentedTest.kt:82)
+
+java.lang.AssertionError: Expected value to be of type <com.example.universal_memory_application.persistence.DatabaseMigrationStartResult$Rejected (Kotlin reflection is not available)>, actual <class com.example.universal_memory_application.persistence.DatabaseMigrationStartResult$Acquired (Kotlin reflection is not available)>.
+at org.junit.Assert.fail(Assert.java:89)
+at kotlin.test.junit.JUnitAsserter.fail(JUnitSupport.kt:56)
+at kotlin.test.Asserter.assertTrue(Assertions.kt:1558)
+at kotlin.test.AssertionsKt__AssertionsKt.assertIsOfType(Assertions.kt:242)
+at kotlin.test.AssertionsKt.assertIsOfType(Unknown Source:1)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.migrationCannotStartUntilTheTransactionEnds(DatabaseSessionCloseInstrumentedTest.kt:82)
+Execute com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.operationsRacingWithCloseEitherFinishOrAreRefused: FAILED
+org.junit.ComparisonFailure: java.util.concurrent.ExecutionException: org.junit.ComparisonFailure: expected:<[Session is closed]> but was:<[Cannot perform this operation because the connection pool has been closed.]>
+at java.util.concurrent.FutureTask.report(FutureTask.java:122)
+at java.util.concurrent.FutureTask.get(FutureTask.java:205)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.operationsRacingWithCloseEitherFinishOrAreRefused(DatabaseSessionCloseInstrumentedTest.kt:140)
+... 33 trimmed
+Caused by: org.junit.ComparisonFailure: expected:<[Session is closed]> but was:<[Cannot perform this operation because the connection pool has been closed.]>
+at org.junit.Assert.assertEquals(Assert.java:117)
+at kotlin.test.junit.JUnitAsserter.assertEquals(JUnitSupport.kt:32)
+at kotlin.test.AssertionsKt__AssertionsKt.assertEquals(Assertions.kt:83)
+at kotlin.test.AssertionsKt.assertEquals(Unknown Source:1)
+at kotlin.test.AssertionsKt__AssertionsKt.assertEquals$default(Assertions.kt:82)
+at kotlin.test.AssertionsKt.assertEquals$default(Unknown Source:1)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.operationsRacingWithCloseEitherFinishOrAreRefused$lambda$0$0$0(DatabaseSessionCloseInstrumentedTest.kt:131)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.$r8$lambda$Kb4L7u31W9L8B0AM_0ueLBqCD0k(Unknown Source:0)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:520)
+at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1154)
+at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:652)
+at java.lang.Thread.run(Thread.java:1563)
+
+java.util.concurrent.ExecutionException: org.junit.ComparisonFailure: expected:<[Session is closed]> but was:<[Cannot perform this operation because the connection pool has been closed.]>
+at java.util.concurrent.FutureTask.report(FutureTask.java:122)
+at java.util.concurrent.FutureTask.get(FutureTask.java:205)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.operationsRacingWithCloseEitherFinishOrAreRefused(DatabaseSessionCloseInstrumentedTest.kt:140)
+... 33 trimmed
+Caused by: org.junit.ComparisonFailure: expected:<[Session is closed]> but was:<[Cannot perform this operation because the connection pool has been closed.]>
+at org.junit.Assert.assertEquals(Assert.java:117)
+at kotlin.test.junit.JUnitAsserter.assertEquals(JUnitSupport.kt:32)
+at kotlin.test.AssertionsKt__AssertionsKt.assertEquals(Assertions.kt:83)
+at kotlin.test.AssertionsKt.assertEquals(Unknown Source:1)
+at kotlin.test.AssertionsKt__AssertionsKt.assertEquals$default(Assertions.kt:82)
+at kotlin.test.AssertionsKt.assertEquals$default(Unknown Source:1)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.operationsRacingWithCloseEitherFinishOrAreRefused$lambda$0$0$0(DatabaseSessionCloseInstrumentedTest.kt:131)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest.$r8$lambda$Kb4L7u31W9L8B0AM_0ueLBqCD0k(Unknown Source:0)
+at com.example.universal_memory_application.persistence.DatabaseSessionCloseInstrumentedTest$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:520)
+at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1154)
+at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:652)
+at java.lang.Thread.run(Thread.java:1563)
+Execute com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.keyIsConsumedByFailedOperationsToo: FAILED
+java.lang.AssertionError: java.lang.AssertionError: . Expected value to be of type <com.example.universal_memory_application.persistence.DatabaseOpenResult$Failed (Kotlin reflection is not available)>, actual <class com.example.universal_memory_application.persistence.DatabaseOpenResult$Opened (Kotlin reflection is not available)>.
+at org.junit.Assert.fail(Assert.java:89)
+at kotlin.test.junit.JUnitAsserter.fail(JUnitSupport.kt:56)
+at kotlin.test.Asserter.assertTrue(Assertions.kt:1558)
+at kotlin.test.AssertionsKt__AssertionsKt.assertIsOfType(Assertions.kt:242)
+at kotlin.test.AssertionsKt.assertIsOfType(Unknown Source:1)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.assertFailure(DatabaseSecurityRegressionInstrumentedTest.kt:354)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.assertFailure$default(DatabaseSecurityRegressionInstrumentedTest.kt:349)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.keyIsConsumedByFailedOperationsToo(DatabaseSecurityRegressionInstrumentedTest.kt:121)
+
+java.lang.AssertionError: . Expected value to be of type <com.example.universal_memory_application.persistence.DatabaseOpenResult$Failed (Kotlin reflection is not available)>, actual <class com.example.universal_memory_application.persistence.DatabaseOpenResult$Opened (Kotlin reflection is not available)>.
+at org.junit.Assert.fail(Assert.java:89)
+at kotlin.test.junit.JUnitAsserter.fail(JUnitSupport.kt:56)
+at kotlin.test.Asserter.assertTrue(Assertions.kt:1558)
+at kotlin.test.AssertionsKt__AssertionsKt.assertIsOfType(Assertions.kt:242)
+at kotlin.test.AssertionsKt.assertIsOfType(Unknown Source:1)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.assertFailure(DatabaseSecurityRegressionInstrumentedTest.kt:354)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.assertFailure$default(DatabaseSecurityRegressionInstrumentedTest.kt:349)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.keyIsConsumedByFailedOperationsToo(DatabaseSecurityRegressionInstrumentedTest.kt:121)
+Execute com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.unusableKeysCannotOpenEncryptedOrPlaintextDatabases: FAILED
+java.lang.AssertionError: java.lang.AssertionError: empty Failed(failure=CorruptOrWrongKey, diagnostic=DatabaseDiagnostic(stage=existing_database_open, exceptionClass=net.zetetic.database.sqlcipher.SQLiteNotADatabaseException, sanitizedMessage=Database operation failed, causeChain=[net.zetetic.database.sqlcipher.SQLiteNotADatabaseException]), databasePublished=false) expected:<InvalidKeyMaterial> but was:<CorruptOrWrongKey>
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotEquals(Assert.java:835)
+at org.junit.Assert.assertEquals(Assert.java:120)
+at kotlin.test.junit.JUnitAsserter.assertEquals(JUnitSupport.kt:32)
+at kotlin.test.AssertionsKt__AssertionsKt.assertEquals(Assertions.kt:83)
+at kotlin.test.AssertionsKt.assertEquals(Unknown Source:1)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.assertFailure(DatabaseSecurityRegressionInstrumentedTest.kt:355)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.unusableKeysCannotOpenEncryptedOrPlaintextDatabases(DatabaseSecurityRegressionInstrumentedTest.kt:56)
+
+java.lang.AssertionError: empty Failed(failure=CorruptOrWrongKey, diagnostic=DatabaseDiagnostic(stage=existing_database_open, exceptionClass=net.zetetic.database.sqlcipher.SQLiteNotADatabaseException, sanitizedMessage=Database operation failed, causeChain=[net.zetetic.database.sqlcipher.SQLiteNotADatabaseException]), databasePublished=false) expected:<InvalidKeyMaterial> but was:<CorruptOrWrongKey>
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotEquals(Assert.java:835)
+at org.junit.Assert.assertEquals(Assert.java:120)
+at kotlin.test.junit.JUnitAsserter.assertEquals(JUnitSupport.kt:32)
+at kotlin.test.AssertionsKt__AssertionsKt.assertEquals(Assertions.kt:83)
+at kotlin.test.AssertionsKt.assertEquals(Unknown Source:1)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.assertFailure(DatabaseSecurityRegressionInstrumentedTest.kt:355)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.unusableKeysCannotOpenEncryptedOrPlaintextDatabases(DatabaseSecurityRegressionInstrumentedTest.kt:56)
+Execute com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.keyBytesAreMovedOutOfTheCallersArray: FAILED
+java.lang.AssertionError: java.lang.AssertionError: . Expected value to be of type <com.example.universal_memory_application.persistence.DatabaseOpenResult$Failed (Kotlin reflection is not available)>, actual <class com.example.universal_memory_application.persistence.DatabaseOpenResult$Opened (Kotlin reflection is not available)>.
+at org.junit.Assert.fail(Assert.java:89)
+at kotlin.test.junit.JUnitAsserter.fail(JUnitSupport.kt:56)
+at kotlin.test.Asserter.assertTrue(Assertions.kt:1558)
+at kotlin.test.AssertionsKt__AssertionsKt.assertIsOfType(Assertions.kt:242)
+at kotlin.test.AssertionsKt.assertIsOfType(Unknown Source:1)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.assertFailure(DatabaseSecurityRegressionInstrumentedTest.kt:354)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.assertFailure$default(DatabaseSecurityRegressionInstrumentedTest.kt:349)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.keyBytesAreMovedOutOfTheCallersArray(DatabaseSecurityRegressionInstrumentedTest.kt:150)
+
+java.lang.AssertionError: . Expected value to be of type <com.example.universal_memory_application.persistence.DatabaseOpenResult$Failed (Kotlin reflection is not available)>, actual <class com.example.universal_memory_application.persistence.DatabaseOpenResult$Opened (Kotlin reflection is not available)>.
+at org.junit.Assert.fail(Assert.java:89)
+at kotlin.test.junit.JUnitAsserter.fail(JUnitSupport.kt:56)
+at kotlin.test.Asserter.assertTrue(Assertions.kt:1558)
+at kotlin.test.AssertionsKt__AssertionsKt.assertIsOfType(Assertions.kt:242)
+at kotlin.test.AssertionsKt.assertIsOfType(Unknown Source:1)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.assertFailure(DatabaseSecurityRegressionInstrumentedTest.kt:354)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.assertFailure$default(DatabaseSecurityRegressionInstrumentedTest.kt:349)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.keyBytesAreMovedOutOfTheCallersArray(DatabaseSecurityRegressionInstrumentedTest.kt:150)
+Execute com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.rejectedConcurrentUseDoesNotDamageTheKeyInUse: FAILED
+java.lang.AssertionError: java.lang.AssertionError: expected an open session expected null, but was:<Failed(failure=UnreadableOrIncompatibleDatabase, diagnostic=DatabaseDiagnostic(stage=creation_lock, exceptionClass=java.lang.AssertionError, sanitizedMessage=null, causeChain=[java.lang.AssertionError]), databasePublished=false)>
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotNull(Assert.java:756)
+at org.junit.Assert.assertNull(Assert.java:738)
+at kotlin.test.junit.JUnitAsserter.assertNull(JUnitSupport.kt:52)
+at kotlin.test.AssertionsKt__AssertionsKt.assertNull(Assertions.kt:323)
+at kotlin.test.AssertionsKt.assertNull(Unknown Source:1)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.assertOpened(DatabaseSecurityRegressionInstrumentedTest.kt:345)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.rejectedConcurrentUseDoesNotDamageTheKeyInUse(DatabaseSecurityRegressionInstrumentedTest.kt:139)
+
+java.lang.AssertionError: expected an open session expected null, but was:<Failed(failure=UnreadableOrIncompatibleDatabase, diagnostic=DatabaseDiagnostic(stage=creation_lock, exceptionClass=java.lang.AssertionError, sanitizedMessage=null, causeChain=[java.lang.AssertionError]), databasePublished=false)>
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotNull(Assert.java:756)
+at org.junit.Assert.assertNull(Assert.java:738)
+at kotlin.test.junit.JUnitAsserter.assertNull(JUnitSupport.kt:52)
+at kotlin.test.AssertionsKt__AssertionsKt.assertNull(Assertions.kt:323)
+at kotlin.test.AssertionsKt.assertNull(Unknown Source:1)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.assertOpened(DatabaseSecurityRegressionInstrumentedTest.kt:345)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.rejectedConcurrentUseDoesNotDamageTheKeyInUse(DatabaseSecurityRegressionInstrumentedTest.kt:139)
+Execute com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.failuresNeverLogTheDatabaseNameOrPath: FAILED
+java.lang.AssertionError: java.lang.AssertionError: sanitized diagnostics are missing, so this test proves nothing
+at org.junit.Assert.fail(Assert.java:89)
+at kotlin.test.junit.JUnitAsserter.fail(JUnitSupport.kt:56)
+at kotlin.test.Asserter.assertTrue(Assertions.kt:1558)
+at kotlin.test.Asserter.assertTrue(Assertions.kt:1568)
+at kotlin.test.AssertionsKt__AssertionsKt.assertTrue(Assertions.kt:44)
+at kotlin.test.AssertionsKt.assertTrue(Unknown Source:1)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.failuresNeverLogTheDatabaseNameOrPath(DatabaseSecurityRegressionInstrumentedTest.kt:168)
+
+java.lang.AssertionError: sanitized diagnostics are missing, so this test proves nothing
+at org.junit.Assert.fail(Assert.java:89)
+at kotlin.test.junit.JUnitAsserter.fail(JUnitSupport.kt:56)
+at kotlin.test.Asserter.assertTrue(Assertions.kt:1558)
+at kotlin.test.Asserter.assertTrue(Assertions.kt:1568)
+at kotlin.test.AssertionsKt__AssertionsKt.assertTrue(Assertions.kt:44)
+at kotlin.test.AssertionsKt.assertTrue(Unknown Source:1)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.failuresNeverLogTheDatabaseNameOrPath(DatabaseSecurityRegressionInstrumentedTest.kt:168)
+Execute com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.unusableKeysAreRejectedBeforeAnyFileIsCreated: FAILED
+java.lang.AssertionError: java.lang.AssertionError: empty. Expected value to be of type <com.example.universal_memory_application.persistence.DatabaseOpenResult$Failed (Kotlin reflection is not available)>, actual <class com.example.universal_memory_application.persistence.DatabaseOpenResult$Opened (Kotlin reflection is not available)>.
+at org.junit.Assert.fail(Assert.java:89)
+at kotlin.test.junit.JUnitAsserter.fail(JUnitSupport.kt:56)
+at kotlin.test.Asserter.assertTrue(Assertions.kt:1558)
+at kotlin.test.AssertionsKt__AssertionsKt.assertIsOfType(Assertions.kt:242)
+at kotlin.test.AssertionsKt.assertIsOfType(Unknown Source:1)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.assertFailure(DatabaseSecurityRegressionInstrumentedTest.kt:354)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.unusableKeysAreRejectedBeforeAnyFileIsCreated(DatabaseSecurityRegressionInstrumentedTest.kt:45)
+
+java.lang.AssertionError: empty. Expected value to be of type <com.example.universal_memory_application.persistence.DatabaseOpenResult$Failed (Kotlin reflection is not available)>, actual <class com.example.universal_memory_application.persistence.DatabaseOpenResult$Opened (Kotlin reflection is not available)>.
+at org.junit.Assert.fail(Assert.java:89)
+at kotlin.test.junit.JUnitAsserter.fail(JUnitSupport.kt:56)
+at kotlin.test.Asserter.assertTrue(Assertions.kt:1558)
+at kotlin.test.AssertionsKt__AssertionsKt.assertIsOfType(Assertions.kt:242)
+at kotlin.test.AssertionsKt.assertIsOfType(Unknown Source:1)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.assertFailure(DatabaseSecurityRegressionInstrumentedTest.kt:354)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.unusableKeysAreRejectedBeforeAnyFileIsCreated(DatabaseSecurityRegressionInstrumentedTest.kt:45)
+Execute com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.consumedKeyCannotCreateOrOpenAnything: FAILED
+java.lang.AssertionError: java.lang.AssertionError:  Failed(failure=CorruptOrWrongKey, diagnostic=DatabaseDiagnostic(stage=existing_database_open, exceptionClass=net.zetetic.database.sqlcipher.SQLiteNotADatabaseException, sanitizedMessage=Database operation failed, causeChain=[net.zetetic.database.sqlcipher.SQLiteNotADatabaseException]), databasePublished=false) expected:<KeyAlreadyConsumed> but was:<CorruptOrWrongKey>
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotEquals(Assert.java:835)
+at org.junit.Assert.assertEquals(Assert.java:120)
+at kotlin.test.junit.JUnitAsserter.assertEquals(JUnitSupport.kt:32)
+at kotlin.test.AssertionsKt__AssertionsKt.assertEquals(Assertions.kt:83)
+at kotlin.test.AssertionsKt.assertEquals(Unknown Source:1)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.assertFailure(DatabaseSecurityRegressionInstrumentedTest.kt:355)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.assertFailure$default(DatabaseSecurityRegressionInstrumentedTest.kt:349)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.consumedKeyCannotCreateOrOpenAnything(DatabaseSecurityRegressionInstrumentedTest.kt:102)
+
+java.lang.AssertionError:  Failed(failure=CorruptOrWrongKey, diagnostic=DatabaseDiagnostic(stage=existing_database_open, exceptionClass=net.zetetic.database.sqlcipher.SQLiteNotADatabaseException, sanitizedMessage=Database operation failed, causeChain=[net.zetetic.database.sqlcipher.SQLiteNotADatabaseException]), databasePublished=false) expected:<KeyAlreadyConsumed> but was:<CorruptOrWrongKey>
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotEquals(Assert.java:835)
+at org.junit.Assert.assertEquals(Assert.java:120)
+at kotlin.test.junit.JUnitAsserter.assertEquals(JUnitSupport.kt:32)
+at kotlin.test.AssertionsKt__AssertionsKt.assertEquals(Assertions.kt:83)
+at kotlin.test.AssertionsKt.assertEquals(Unknown Source:1)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.assertFailure(DatabaseSecurityRegressionInstrumentedTest.kt:355)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.assertFailure$default(DatabaseSecurityRegressionInstrumentedTest.kt:349)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.consumedKeyCannotCreateOrOpenAnything(DatabaseSecurityRegressionInstrumentedTest.kt:102)
+Execute com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.plaintextStagingDatabaseIsNeverPublished: FAILED
+java.lang.AssertionError: java.lang.AssertionError:  Failed(failure=PublishedDatabaseValidationFailed, diagnostic=DatabaseDiagnostic(stage=existing_database_open, exceptionClass=net.zetetic.database.sqlcipher.SQLiteNotADatabaseException, sanitizedMessage=Database operation failed, causeChain=[net.zetetic.database.sqlcipher.SQLiteNotADatabaseException]), databasePublished=true) expected:<EncryptionNotApplied> but was:<PublishedDatabaseValidationFailed>
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotEquals(Assert.java:835)
+at org.junit.Assert.assertEquals(Assert.java:120)
+at kotlin.test.junit.JUnitAsserter.assertEquals(JUnitSupport.kt:32)
+at kotlin.test.AssertionsKt__AssertionsKt.assertEquals(Assertions.kt:83)
+at kotlin.test.AssertionsKt.assertEquals(Unknown Source:1)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.assertFailure(DatabaseSecurityRegressionInstrumentedTest.kt:355)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.assertFailure$default(DatabaseSecurityRegressionInstrumentedTest.kt:349)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.plaintextStagingDatabaseIsNeverPublished(DatabaseSecurityRegressionInstrumentedTest.kt:78)
+
+java.lang.AssertionError:  Failed(failure=PublishedDatabaseValidationFailed, diagnostic=DatabaseDiagnostic(stage=existing_database_open, exceptionClass=net.zetetic.database.sqlcipher.SQLiteNotADatabaseException, sanitizedMessage=Database operation failed, causeChain=[net.zetetic.database.sqlcipher.SQLiteNotADatabaseException]), databasePublished=true) expected:<EncryptionNotApplied> but was:<PublishedDatabaseValidationFailed>
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotEquals(Assert.java:835)
+at org.junit.Assert.assertEquals(Assert.java:120)
+at kotlin.test.junit.JUnitAsserter.assertEquals(JUnitSupport.kt:32)
+at kotlin.test.AssertionsKt__AssertionsKt.assertEquals(Assertions.kt:83)
+at kotlin.test.AssertionsKt.assertEquals(Unknown Source:1)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.assertFailure(DatabaseSecurityRegressionInstrumentedTest.kt:355)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.assertFailure$default(DatabaseSecurityRegressionInstrumentedTest.kt:349)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.plaintextStagingDatabaseIsNeverPublished(DatabaseSecurityRegressionInstrumentedTest.kt:78)
+Execute com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.openingADatabaseCannotDeleteAnotherDatabasesFiles: FAILED
+java.lang.AssertionError: java.lang.AssertionError: -journal. Expected value to be of type <com.example.universal_memory_application.persistence.DatabaseOpenResult$Failed (Kotlin reflection is not available)>, actual <class com.example.universal_memory_application.persistence.DatabaseOpenResult$Opened (Kotlin reflection is not available)>.
+at org.junit.Assert.fail(Assert.java:89)
+at kotlin.test.junit.JUnitAsserter.fail(JUnitSupport.kt:56)
+at kotlin.test.Asserter.assertTrue(Assertions.kt:1558)
+at kotlin.test.AssertionsKt__AssertionsKt.assertIsOfType(Assertions.kt:242)
+at kotlin.test.AssertionsKt.assertIsOfType(Unknown Source:1)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.assertFailure(DatabaseSecurityRegressionInstrumentedTest.kt:354)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.openingADatabaseCannotDeleteAnotherDatabasesFiles(DatabaseSecurityRegressionInstrumentedTest.kt:206)
+
+java.lang.AssertionError: -journal. Expected value to be of type <com.example.universal_memory_application.persistence.DatabaseOpenResult$Failed (Kotlin reflection is not available)>, actual <class com.example.universal_memory_application.persistence.DatabaseOpenResult$Opened (Kotlin reflection is not available)>.
+at org.junit.Assert.fail(Assert.java:89)
+at kotlin.test.junit.JUnitAsserter.fail(JUnitSupport.kt:56)
+at kotlin.test.Asserter.assertTrue(Assertions.kt:1558)
+at kotlin.test.AssertionsKt__AssertionsKt.assertIsOfType(Assertions.kt:242)
+at kotlin.test.AssertionsKt.assertIsOfType(Unknown Source:1)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.assertFailure(DatabaseSecurityRegressionInstrumentedTest.kt:354)
+at com.example.universal_memory_application.persistence.DatabaseSecurityRegressionInstrumentedTest.openingADatabaseCannotDeleteAnotherDatabasesFiles(DatabaseSecurityRegressionInstrumentedTest.kt:206)
+
+> Task :shared:connectedAndroidDeviceTest FAILED
+
+[Incubating] Problems report is available at: file://<repo>/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':shared:connectedAndroidDeviceTest' (registered by plugin 'com.android.internal.kotlin.multiplatform.library').
+> There were failing tests. See the report at: file://<repo>/shared/build/reports/androidTests/connected/androidMain/index.html
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1m 25s
+78 actionable tasks: 12 executed, 66 up-to-date
+Configuration cache entry reused.
+exit status: 1
+finished: 2026-12-29T15:56:33Z

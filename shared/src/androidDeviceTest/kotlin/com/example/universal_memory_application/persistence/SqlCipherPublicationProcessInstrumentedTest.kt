@@ -84,7 +84,12 @@ class SqlCipherPublicationProcessInstrumentedTest {
             val resultA = awaitCompletion(workerA)
             val resultB = awaitCompletion(workerB)
             assertEquals(PublicationWorkerProtocol.RESULT_OPENED, resultA.result)
-            assertEquals(PublicationWorkerProtocol.RESULT_ALREADY_EXISTS, resultB.result)
+            assertEquals(
+                PublicationWorkerProtocol.RESULT_ALREADY_EXISTS,
+                resultB.result,
+                "Second creator should observe the already-published database. " +
+                    "Worker A=$resultA; worker B=$resultB",
+            )
             assertEquals("DatabaseAlreadyExists", resultB.failureName)
 
             workerB.startVerifyExisting(name)
@@ -92,6 +97,247 @@ class SqlCipherPublicationProcessInstrumentedTest {
             assertEquals(PublicationWorkerProtocol.RESULT_OPENED, verification.result)
             assertEquals("created-by-worker", verification.probeValue)
             assertEquals("verified-by-worker", verification.probeRoundTripValue)
+        }
+    }
+
+    @Test
+    fun creationLockTimeoutReportsTheBlockedPhaseAcrossProcesses() {
+        val name = newDatabaseName()
+        bindTwoWorkers().use { (workerA, workerB) ->
+            assertIndependentTargetProcesses(workerA, workerB)
+            workerA.startCreate(name, PublicationWorkerProtocol.PAUSE_AFTER_LOCK_ACQUIRED)
+            awaitStage(workerA, PublicationWorkerProtocol.STAGE_AFTER_LOCK_ACQUIRED)
+
+            // Worker A keeps the writer mutex past worker B's creation timeout.
+            workerB.startCreate(name, PublicationWorkerProtocol.PAUSE_NONE)
+            val blocked = awaitCompletion(workerB)
+            assertEquals(PublicationWorkerProtocol.RESULT_FAILED, blocked.result, "Worker B=$blocked")
+            assertEquals("CreationLockUnavailable", blocked.failureName)
+            assertEquals("writer_lock", blocked.failureStage)
+
+            workerA.release()
+            assertEquals(PublicationWorkerProtocol.RESULT_OPENED, awaitCompletion(workerA).result)
+        }
+    }
+
+    @Test
+    fun exclusiveLeaseInAnotherProcessMakesOpenReportContention() {
+        val name = newDatabaseName()
+        bindTwoWorkers().use { (workerA, workerB) ->
+            workerA.startCreate(name, PublicationWorkerProtocol.PAUSE_NONE)
+            assertEquals(PublicationWorkerProtocol.RESULT_OPENED, awaitCompletion(workerA).result)
+
+            workerB.holdLifecycleLock(name, 5_000, 20_000)
+            awaitLifecycleLockHeld(workerB)
+            workerA.startVerifyExisting(name)
+            val blocked = awaitCompletion(workerA)
+            assertEquals("SessionLockUnavailable", blocked.failureName, "Worker A=$blocked")
+            assertEquals("session_lock_acquisition", blocked.failureStage)
+
+            workerB.releaseLifecycleLock()
+            workerA.startVerifyExisting(name)
+            assertEquals(PublicationWorkerProtocol.RESULT_OPENED, awaitCompletion(workerA).result)
+        }
+    }
+
+    @Test
+    fun processDeathReleasesTheExclusiveLeaseAndKeepsLockFileIdentity() {
+        val name = newDatabaseName()
+        bindWorker(SERVICE_B).use { workerB ->
+            workerB.startCreate(name, PublicationWorkerProtocol.PAUSE_NONE)
+            assertEquals(PublicationWorkerProtocol.RESULT_OPENED, awaitCompletion(workerB).result)
+            val before = workerB.inspectArtifacts(name)
+            assertTrue(before.lifecycleLockInode > 0 && before.writerLockInode > 0, "both lock files must persist: $before")
+
+            bindWorker(SERVICE_A).use { workerA ->
+                workerA.holdLifecycleLock(name, 5_000, 20_000)
+                awaitLifecycleLockHeld(workerA)
+                assertFalse(workerB.tryLifecycleLock(name, 250))
+                workerA.terminateAndAwaitDeath()
+            }
+
+            assertTrue(workerB.tryLifecycleLock(name, 5_000), "the kernel must release a dead process's lock")
+            assertEquals(before, workerB.inspectArtifacts(name), "lock files must keep their inodes")
+            workerB.startVerifyExisting(name)
+            assertEquals("created-by-worker", awaitCompletion(workerB).probeValue)
+        }
+    }
+
+    @Test
+    fun lifecycleLockProvidersCoordinateAcrossIndependentProcesses() {
+        val name = newDatabaseName()
+        bindTwoWorkers().use { (workerA, workerB) ->
+            assertIndependentTargetProcesses(workerA, workerB)
+            val holder = Executors.newSingleThreadExecutor()
+            try {
+                val held = holder.submit<Boolean> { workerA.holdLifecycleLock(name, 5_000, 10_000) }
+                awaitLifecycleLockHeld(workerA)
+                assertFalse(
+                    workerB.tryLifecycleLock(name, 250),
+                    "A second process must not acquire a lifecycle lock already held by worker A",
+                )
+                workerA.releaseLifecycleLock()
+                assertTrue(held.get(5, TimeUnit.SECONDS), "Worker A must release its lifecycle lock cleanly")
+                assertTrue(
+                    workerB.tryLifecycleLock(name, 1_000),
+                    "Worker B must acquire the lifecycle lock after worker A releases it",
+                )
+            } finally {
+                workerA.releaseLifecycleLock()
+                holder.shutdownNow()
+            }
+        }
+    }
+
+    @Test
+    fun lifecycleLockBlocksDatabaseCreationInAnotherProcess() {
+        val name = newDatabaseName()
+        bindTwoWorkers().use { (workerA, workerB) ->
+            assertIndependentTargetProcesses(workerA, workerB)
+            val holder = Executors.newSingleThreadExecutor()
+            try {
+                val held = holder.submit<Boolean> { workerA.holdLifecycleLock(name, 5_000, 10_000) }
+                awaitLifecycleLockHeld(workerA)
+
+                workerB.startCreate(name, PublicationWorkerProtocol.PAUSE_NONE)
+                awaitStage(workerB, PublicationWorkerProtocol.STAGE_LOCK_ATTEMPTED)
+                assertRemainsIncomplete(workerB, 300)
+
+                workerA.releaseLifecycleLock()
+                assertTrue(held.get(5, TimeUnit.SECONDS), "Worker A must release its lifecycle lock cleanly")
+                val creation = awaitCompletion(workerB)
+                assertEquals(PublicationWorkerProtocol.RESULT_OPENED, creation.result)
+            } finally {
+                workerA.releaseLifecycleLock()
+                holder.shutdownNow()
+            }
+        }
+    }
+
+
+
+    @Test
+    fun sharedSessionLeasesCoexistAcrossIndependentProcessesAndBlockExclusiveLeaseUntilLastClose() {
+        val name = newDatabaseName()
+        bindTwoWorkers().use { (workerA, workerB) ->
+            bindWorker(SERVICE_MAIN).use { mainProcessWorker ->
+                assertIndependentTargetProcesses(workerA, workerB)
+                val mainIdentity = mainProcessWorker.ping()
+                assertEquals(targetAppUid, mainIdentity.second)
+                assertNotEquals(
+                    workerA.ping().first,
+                    mainIdentity.first,
+                    "The main-process session holder must be separate from worker A",
+                )
+                assertNotEquals(
+                    workerB.ping().first,
+                    mainIdentity.first,
+                    "The main-process session holder must be separate from worker B",
+                )
+
+                workerA.startCreate(name, PublicationWorkerProtocol.PAUSE_NONE)
+                assertEquals(
+                    PublicationWorkerProtocol.RESULT_OPENED,
+                    awaitCompletion(workerA).result,
+                    "The database must exist before either process opens a session",
+                )
+
+                var mainSessionHeld = false
+                var workerSessionHeld = false
+                try {
+                    assertTrue(
+                        mainProcessWorker.holdDatabaseSession(name, 10_000),
+                        "The main app process must accept the first shared-session hold",
+                    )
+                    awaitDatabaseSessionHeld(mainProcessWorker)
+                    mainSessionHeld = true
+
+                    assertTrue(
+                        workerB.holdDatabaseSession(name, 10_000),
+                        "The independent worker process must accept a second shared-session hold",
+                    )
+                    awaitDatabaseSessionHeld(workerB)
+                    workerSessionHeld = true
+
+                    assertFalse(
+                        workerA.tryLifecycleLock(name, 250),
+                        "Two shared sessions in independent processes must coexist, while an exclusive lifecycle lease remains blocked",
+                    )
+
+                    workerB.release()
+                    workerSessionHeld = false
+                    assertFalse(
+                        workerA.tryLifecycleLock(name, 250),
+                        "Releasing one process's shared session must not release the other process's shared lock",
+                    )
+
+                    mainProcessWorker.release()
+                    mainSessionHeld = false
+                    assertTrue(
+                        workerA.tryLifecycleLock(name, 1_000),
+                        "The exclusive lifecycle lease must become available after the final cross-process shared session closes",
+                    )
+                } finally {
+                    if (workerSessionHeld) runCatching { workerB.release() }
+                    if (mainSessionHeld) runCatching { mainProcessWorker.release() }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun liveSessionInMainAppProcessBlocksExclusiveLeaseInPublicationWorkerProcess() {
+        val name = newDatabaseName()
+        bindTwoWorkers().use { (workerA, workerB) ->
+            bindWorker(SERVICE_MAIN).use { mainProcessWorker ->
+                assertIndependentTargetProcesses(workerA, workerB)
+                val mainIdentity = mainProcessWorker.ping()
+                assertEquals(targetAppUid, mainIdentity.second)
+                assertNotEquals(
+                    workerA.ping().first,
+                    mainIdentity.first,
+                    "the session holder must run in the app's main process, not publication worker A",
+                )
+                assertNotEquals(
+                    workerB.ping().first,
+                    mainIdentity.first,
+                    "the session holder must run in the app's main process, not publication worker B",
+                )
+
+                workerB.startCreate(name, PublicationWorkerProtocol.PAUSE_NONE)
+                assertEquals(PublicationWorkerProtocol.RESULT_OPENED, awaitCompletion(workerB).result)
+
+                assertTrue(
+                    mainProcessWorker.holdDatabaseSession(name, 10_000),
+                    "the main app process must accept the session hold",
+                )
+                awaitDatabaseSessionHeld(mainProcessWorker)
+                val secondCreatorStartedAt = System.nanoTime()
+                workerA.startCreate(name, PublicationWorkerProtocol.PAUSE_NONE)
+                val secondCreation = awaitCompletion(workerA, timeoutMs = 2_000)
+                val secondCreatorElapsedMillis =
+                    TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - secondCreatorStartedAt)
+                assertEquals(
+                    PublicationWorkerProtocol.RESULT_ALREADY_EXISTS,
+                    secondCreation.result,
+                    "A live session must not prevent a second creator from observing the published database. " +
+                        "Worker result=$secondCreation",
+                )
+                assertEquals("DatabaseAlreadyExists", secondCreation.failureName)
+                assertTrue(
+                    secondCreatorElapsedMillis < 2_000,
+                    "The second creator should complete promptly while the first session remains open",
+                )
+                assertFalse(
+                    workerA.tryLifecycleLock(name, 250),
+                    "a live SQLCipher session in the main app process must block an exclusive lease in a publication worker process",
+                )
+                mainProcessWorker.release()
+                assertTrue(
+                    workerA.tryLifecycleLock(name, 1_000),
+                    "the publication worker must acquire the exclusive lease after the main-process SQLCipher session closes",
+                )
+            }
         }
     }
 
@@ -285,6 +531,24 @@ class SqlCipherPublicationProcessInstrumentedTest {
         assertNotEquals(testContext.applicationInfo.uid, identityA.second)
     }
 
+    private fun awaitLifecycleLockHeld(worker: WorkerClient, timeoutMs: Long = 5_000) {
+        val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs)
+        while (System.nanoTime() < deadline) {
+            if (worker.isLifecycleLockHeld()) return
+            Thread.sleep(10)
+        }
+        fail("Worker did not acquire the lifecycle lock within ${timeoutMs}ms")
+    }
+
+    private fun awaitDatabaseSessionHeld(worker: WorkerClient, timeoutMs: Long = 5_000) {
+        val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs)
+        while (System.nanoTime() < deadline) {
+            if (worker.isDatabaseSessionHeld()) return
+            Thread.sleep(10)
+        }
+        fail("Worker did not open and hold a SQLCipher session within ${timeoutMs}ms")
+    }
+
     private fun awaitStage(worker: WorkerClient, expectedStage: Int, timeoutMs: Long = 15_000) {
         val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs)
         var latest = worker.status()
@@ -348,6 +612,35 @@ class SqlCipherPublicationProcessInstrumentedTest {
             reply.readInt() to reply.readInt()
         }
 
+        fun holdLifecycleLock(name: String, acquireTimeoutMillis: Long, holdTimeoutMillis: Long): Boolean =
+            transact(PublicationWorkerProtocol.HOLD_LIFECYCLE_LOCK, { data ->
+                data.writeString(name)
+                data.writeLong(acquireTimeoutMillis)
+                data.writeLong(holdTimeoutMillis)
+            }) { reply -> reply.readInt() != 0 }
+
+        fun isLifecycleLockHeld(): Boolean =
+            transact(PublicationWorkerProtocol.IS_LIFECYCLE_LOCK_HELD) { reply -> reply.readInt() != 0 }
+
+        fun holdDatabaseSession(name: String, holdTimeoutMillis: Long): Boolean =
+            transact(PublicationWorkerProtocol.HOLD_DATABASE_SESSION, { data ->
+                data.writeString(name)
+                data.writeLong(holdTimeoutMillis)
+            }) { reply -> reply.readInt() != 0 }
+
+        fun isDatabaseSessionHeld(): Boolean =
+            transact(PublicationWorkerProtocol.IS_DATABASE_SESSION_HELD) { reply -> reply.readInt() != 0 }
+
+        fun releaseLifecycleLock() {
+            transact(PublicationWorkerProtocol.RELEASE) { Unit }
+        }
+
+        fun tryLifecycleLock(name: String, timeoutMillis: Long): Boolean =
+            transact(PublicationWorkerProtocol.TRY_LIFECYCLE_LOCK, { data ->
+                data.writeString(name)
+                data.writeLong(timeoutMillis)
+            }) { reply -> reply.readInt() != 0 }
+
         fun startCreate(name: String, pauseAt: Int) {
             transact(PublicationWorkerProtocol.START_CREATE, { data ->
                 data.writeString(name)
@@ -370,6 +663,7 @@ class SqlCipherPublicationProcessInstrumentedTest {
                 failureName = reply.readString(),
                 probeValue = reply.readString(),
                 probeRoundTripValue = reply.readString(),
+                failureStage = reply.readString(),
             )
         }
 
@@ -379,6 +673,8 @@ class SqlCipherPublicationProcessInstrumentedTest {
                     databaseExists = reply.readInt() != 0,
                     stagingArtifactCount = reply.readInt(),
                     lockFileExists = reply.readInt() != 0,
+                    lifecycleLockInode = reply.readLong(),
+                    writerLockInode = reply.readLong(),
                 )
             }
 
@@ -429,5 +725,6 @@ class SqlCipherPublicationProcessInstrumentedTest {
         private const val WORKER_PERMISSION = "com.example.universal_memory_application.permission.PUBLICATION_WORKER"
         private const val SERVICE_A = "com.example.universal_memory_application.persistence.PublicationWorkerService"
         private const val SERVICE_B = "com.example.universal_memory_application.persistence.PublicationWorkerBService"
+        private const val SERVICE_MAIN = "com.example.universal_memory_application.persistence.PublicationMainProcessWorkerService"
     }
 }

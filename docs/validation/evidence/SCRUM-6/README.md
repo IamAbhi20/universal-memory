@@ -1,0 +1,79 @@
+# SCRUM-6 Validation Evidence
+
+Lifecycle locking, migration primitives and schema-version classification for the Android SQLCipher adapter.
+
+**Status: automated checks pass for [the current scope](../../../issues/scrum-6-migration-recovery-design.md); validation is not complete.** Production migration, snapshots, receipts and recovery are not implemented, so nothing here is evidence for them. All runs used an uncommitted working tree on top of `b228acf`, supplied test keys and synthetic data.
+
+## Current: after the security fixes
+
+Fixes for the [security findings](../../../security/scrum-5-6-review/FINDINGS.md) changed the adapter, so earlier device results no longer cover the current code.
+
+| Check, 29 December 2026 | State | Result |
+|---|---|---|
+| `Pixel_10_Pro` emulator, Android 16, API 36, 16 KB, debug | Passed | 98 tests: 94 passed, 4 skipped, 0 failed ([XML](2026-12-29-security-fixes/pixel10pro-avd-api36-16kb-98tests.xml)) |
+| Xiaomi `M2101K6P`, Android 12, API 31, 4 KB, debug | Passed | 98 tests: 94 passed, 4 skipped, 0 failed ([XML](2026-12-29-security-fixes/xiaomi-m2101k6p-api31-4kb-98tests.xml), [log](2026-12-29-security-fixes/xiaomi-device-suite.log)) |
+| API 24 and 25 | **NOT RUN** | Accepted gap |
+| Host tests | Passed | 28 passed |
+| Lint, debug | Passed | 0 errors, 8 warnings. The new one notes that `dataExtractionRules` applies from Android 12 |
+| Release isolation, now with backup settings | Passed | Exit status 0 |
+| 16 KB alignment, API scan, release manifest | Passed | [Log](2026-12-29-security-fixes/packaging.log), exit status 0 |
+| Fixes deliberately disabled | Failed as intended | [Log](2026-12-29-security-fixes/fixes-disabled.log), exit status 1 |
+| Wrong SQLCipher checksum | Failed as intended | [Log](2026-12-29-security-fixes/tampered-checksum.log); the exit status, 1, was seen but is not in the log |
+
+The emulator, host, lint and isolation results come from one command, recorded with its times and exit status in the [full log](2026-12-29-security-fixes/full-suite.log). The Xiaomi was connected later and ran the device suite alone, on the same code. The skipped tests are the same four on both devices, listed below. The 98 include 23 new security tests.
+
+## Runtime before the security fixes (historical)
+
+| Device | API | Page size | Tests | Passed | Skipped | Failed | Started (UTC) | Report |
+|---|---:|---|---:|---:|---:|---:|---|---|
+| Xiaomi `M2101K6P` | 31 | 4 KB | 75 | 71 | 4 | 0 | 2026-12-29 14:42 | [XML](xiaomi-m2101k6p-android12-4kb-75tests.xml) |
+| `Pixel_10_Pro` emulator | 36 | 16 KB | 75 | 71 | 4 | 0 | 2026-12-29 14:46 | [XML](pixel10pro-avd-api36-16kb-75tests.xml) |
+
+The same four tests were skipped on both devices:
+
+| Test | Reason |
+|---|---|
+| `concurrentHardLinksYieldOneWinnerAndOneExistConflict` | Android denies hard links; production does not use them |
+| `hardLinkIsAtomicNoReplaceAndSurvivesStagingUnlink` | Same |
+| `sqlCipherDatabaseCanBePublishedByHardLinkAndReopened` | Same |
+| `api24And25LifecycleAndTypedFailures` | Runs only on API 24/25 |
+
+Android host tests: 28 passed, 0 failed. The lifecycle coordinator, migration registry and migration SQL rules are covered here, not on devices. The coordinator is tested with fakes. See [logs](#logs).
+
+## Static and packaging checks before the security fixes (historical)
+
+| Check | Result |
+|---|---|
+| Android lint, `:androidApp:lintDebug` | 0 errors, 7 warnings, no `NewApi` |
+| Bytecode scan for APIs above 24 | None in the adapter or its tests. Three in the debug worker, behind an API 28 check |
+| ELF `PT_LOAD` alignment, debug and release APKs | All 8 native libraries in each at `0x4000` |
+| `zipalign -c -P 16 4`, debug and release APKs | Passed |
+| `:androidApp:verifyReleaseArtifactIsolation` | Passed, now also covering `PublicationMainProcessWorkerService`. Needs `--no-configuration-cache` |
+
+`:shared:lint` does not analyse the adapter, which is why the bytecode scan was used.
+
+## Logs
+
+All logs are original command output. Only the repository path, home path and host name were redacted.
+
+| Log | Origin |
+|---|---|
+| [Combined run](logs/2026-12-29-original-combined-run.log) | Original log of the 29 December run that produced the device XML above, plus host tests, lint and release isolation. It ends with `BUILD SUCCESSFUL`; its command line, start time and exit status were not captured |
+| [Host tests](logs/host-tests.log) and [XML](logs/host-test-xml/) | Fresh run, exit status 0, 28 passed |
+| [Lint](logs/lint.log) and [report](logs/lint-report.txt) | Fresh run, exit status 0 |
+| [Release isolation](logs/release-isolation.log) | Fresh run, exit status 0 |
+| [Alignment and API scan](logs/packaging.log) | Fresh run, exit status 0. The original run's output was not saved as a log |
+| [Security probe](logs/probe-run.log) | Fresh emulator run, exit status 0. Results are in the [review package](../../../security/scrum-5-6-review/README.md) |
+| [Environment](logs/environment.txt) | Host, Java, Gradle and SDK versions |
+
+The fresh runs include a comment-only change to `DatabaseLifecycleCoordinator.kt` made after the device suite. All 82 compiled `androidMain` classes were byte-identical before and after it, so the device results still applied at that point. The later security fixes ended that.
+
+## Not verified
+
+| Item | State |
+|---|---|
+| API 24 and 25 runtime | **Not run. Accepted gap:** the owner decided on 29 December 2026 to skip it. This is not a pass, and support on Android 7.0/7.1 stays unproven while `minSdk` is 24 |
+| Human security review | **Outstanding.** Automated tests, AI review and static checks do not replace it. A [review package](../../../security/scrum-5-6-review/README.md) with open findings is ready |
+| Production migration, snapshots, receipts, recovery | **Not implemented.** Deferred to [ADR 0008](../../../decisions/0008-migration-snapshot-receipt-and-recovery.md) |
+| iOS | **Not run.** No SQLCipher implementation exists |
+| Power loss | **Not tested.** `fsync` calls are exercised, but not against real power loss |

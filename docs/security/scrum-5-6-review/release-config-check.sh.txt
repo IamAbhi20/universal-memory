@@ -1,0 +1,8 @@
+bash "$1" || F=1
+A=androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk; X="$ANDROID_HOME/build-tools/36.0.0/aapt2"
+echo "== effective release manifest"; "$X" dump xmltree --file AndroidManifest.xml $A | grep -E 'allowBackup|dataExtractionRules|fullBackup|E: service|E: activity|debuggable'
+"$X" dump xmltree --file AndroidManifest.xml $A | grep -q 'allowBackup.*=false' || F=1
+P=$("$X" dump resources $A | grep -A1 'xml/data_extraction_rules' | grep -oE 'res/[^ ]+\.xml' | head -1); echo "rules file in release APK: $P"
+"$X" dump xmltree --file "$P" $A | grep -E 'E: |domain' | sed 's/ (Raw.*//'
+echo "== SQLCipher and adapter classes in release DEX"; for t in net/zetetic SqlCipherDatabase SanitizedSqlCipherLog SqlCipherAdapter; do echo "$t: $(unzip -p $A 'classes*.dex' | strings -a | grep -c "$t")"; done
+exit ${F:-0}

@@ -1,0 +1,6 @@
+    flags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ]
+$ bmgr backupnow com.example.universal_memory_application
+Running incremental backup for 1 requested packages.
+Package com.example.universal_memory_application with result: Backup is not allowed
+Backup finished with result: Success
+captured: 2026-12-29T16:02:56Z (API 36 emulator, debug build)

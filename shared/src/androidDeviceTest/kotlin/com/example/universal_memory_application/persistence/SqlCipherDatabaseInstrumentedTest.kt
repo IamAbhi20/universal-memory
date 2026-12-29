@@ -2,14 +2,19 @@ package com.example.universal_memory_application.persistence
 
 import android.content.Context
 import android.content.ContextWrapper
+import android.os.Build
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import androidx.test.InstrumentationRegistry
 import org.junit.After
+import org.junit.Assume
 import org.junit.Before
 import org.junit.Test
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
-import java.nio.file.AtomicMoveNotSupportedException
+import java.io.RandomAccessFile
 import java.security.MessageDigest
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -30,6 +35,7 @@ class SqlCipherDatabaseInstrumentedTest {
     @After
     fun tearDown() {
         context.deleteDatabase(databaseName)
+        // Lifecycle lock files are persistent identities and must never be unlinked.
     }
 
     private fun createDatabase(name: String, passphrase: String = "scr5-test-passphrase") {
@@ -91,12 +97,12 @@ class SqlCipherDatabaseInstrumentedTest {
         requireOpened(created).close()
         val sizeBefore = context.getDatabasePath(databaseName).length()
 
-        val failed = SqlCipherDatabase.openExisting(
-            context,
-            databaseName,
-            SuppliedDatabaseKey.fromPassphraseForTesting("wrong"),
+        val wrongKey = SuppliedDatabaseKey.fromPassphraseForTesting("wrong")
+        val failed = assertIs<DatabaseOpenResult.Failed>(
+            SqlCipherDatabase.openExisting(context, databaseName, wrongKey),
         )
-        assertIs<DatabaseOpenResult.Failed>(failed)
+        assertEquals(DatabaseOpenFailure.CorruptOrWrongKey, failed.failure)
+        assertCleared(wrongKey)
         assertEquals(sizeBefore, context.getDatabasePath(databaseName).length())
     }
 
@@ -232,12 +238,13 @@ class SqlCipherDatabaseInstrumentedTest {
 
     @Test
     fun unsupportedAtomicPublicationFailsClosed() {
+        val key = SuppliedDatabaseKey.fromPassphraseForTesting("unsupported")
         val result = SqlCipherDatabase.createNew(
             context,
             databaseName,
-            SuppliedDatabaseKey.fromPassphraseForTesting("unsupported"),
+            key,
             DatabasePublicationHooks(
-                publish = { _, _ -> throw AtomicMoveNotSupportedException("staging", "destination", "POC") },
+                rename = { _, _ -> throw ErrnoException("rename", OsConstants.EXDEV) },
             ),
         )
 
@@ -245,6 +252,167 @@ class SqlCipherDatabaseInstrumentedTest {
         assertEquals(DatabaseOpenFailure.AtomicPublicationUnavailable, failed.failure)
         assertEquals("atomic_publication", failed.diagnostic?.stage)
         assertFalse(context.getDatabasePath(databaseName).exists())
+        assertTrue(stagingArtifacts().isEmpty(), "staging must be removed, not copied to the destination")
+        assertCleared(key)
+
+        // The failed attempt must release both locks and leave the name usable.
+        createDatabase(databaseName)
+    }
+
+    @Test
+    fun renameErrnoFailuresAreTypedSanitizedAndCleaned() {
+        val path = context.getDatabasePath(databaseName).absolutePath
+        for (errno in listOf(OsConstants.EACCES, OsConstants.ENOSPC, OsConstants.EIO, OsConstants.EROFS)) {
+            val key = SuppliedDatabaseKey.fromPassphraseForTesting("errno")
+            val result = SqlCipherDatabase.createNew(
+                context,
+                databaseName,
+                key,
+                DatabasePublicationHooks(rename = { _, _ -> throw ErrnoException("rename $path", errno) }),
+            )
+
+            val failed = assertIs<DatabaseOpenResult.Failed>(result)
+            assertIs<DatabaseOpenFailure.Io>(failed.failure, "errno=$errno")
+            assertEquals("atomic_publication", failed.diagnostic?.stage)
+            assertEquals("I/O operation failed", failed.diagnostic?.sanitizedMessage)
+            assertFalse(failed.toString().contains(databaseName), "failure exposed the database name")
+            assertFalse(context.getDatabasePath(databaseName).exists())
+            assertTrue(stagingArtifacts().isEmpty(), "staging remained after errno=$errno")
+            assertCleared(key)
+        }
+    }
+
+    @Test
+    fun databaseFilesAppearingBeforeRenameAreNeverReplaced() {
+        val database = context.getDatabasePath(databaseName)
+        for (suffix in listOf("", "-wal", "-shm", "-journal")) {
+            val late = File(database.path + suffix)
+            val content = byteArrayOf(4, 3, 2, 1)
+            var renameCalled = false
+            val key = SuppliedDatabaseKey.fromPassphraseForTesting("late-destination")
+            try {
+                val result = SqlCipherDatabase.createNew(
+                    context,
+                    databaseName,
+                    key,
+                    DatabasePublicationHooks(
+                        beforePublish = { late.writeBytes(content) },
+                        rename = { _, _ -> renameCalled = true },
+                    ),
+                )
+
+                assertIs<DatabaseOpenFailure.Io>(assertIs<DatabaseOpenResult.Failed>(result).failure)
+                assertFalse(renameCalled, "rename was attempted over an existing file: '$suffix'")
+                assertEquals(content.toList(), late.readBytes().toList())
+                assertTrue(stagingArtifacts().isEmpty())
+                assertCleared(key)
+            } finally {
+                late.delete()
+            }
+        }
+    }
+
+    @Test
+    fun publicationMovesTheStagedFileWithoutCopying() {
+        var stagedInode = -1L
+        val key = SuppliedDatabaseKey.fromPassphraseForTesting("inode")
+        val session = requireOpened(
+            SqlCipherDatabase.createNew(
+                context,
+                databaseName,
+                key,
+                DatabasePublicationHooks(
+                    beforePublish = { stagedInode = Os.stat(stagingArtifacts().single().absolutePath).st_ino },
+                ),
+            ),
+        )
+        session.close()
+
+        assertEquals(stagedInode, Os.stat(context.getDatabasePath(databaseName).absolutePath).st_ino)
+        assertTrue(stagingArtifacts().isEmpty())
+        assertCleared(key)
+    }
+
+
+    @Test
+    fun createNewReopensAfterExclusivePublicationLeaseAndReturnsSharedSessionLease() {
+        val session = createDatabaseAndReturnSession("create-session-lease")
+        val provider = DatabaseLifecycleFileLockProvider(context)
+        try {
+            assertEquals(
+                1,
+                provider.sessionLeaseDiagnostics(databaseName).size,
+                "the published database must be reopened under a lifetime shared session lease",
+            )
+            assertEquals(
+                null,
+                provider.acquire(databaseName, timeoutMillis = 50),
+                "the returned SQLCipher session must prevent an exclusive lifecycle lease",
+            )
+        } finally {
+            session.close()
+        }
+        assertEquals(0, provider.sessionLeaseDiagnostics(databaseName).size)
+        provider.acquire(databaseName, timeoutMillis = 1_000)?.close()
+            ?: error("exclusive lifecycle lease was not released after createNew session close")
+    }
+
+    private fun createDatabaseAndReturnSession(passphrase: String): EncryptedDatabaseSession =
+        requireOpened(
+            SqlCipherDatabase.createNew(
+                context,
+                databaseName,
+                SuppliedDatabaseKey.fromPassphraseForTesting(passphrase),
+            ),
+        )
+
+    @Test
+    fun conflictingOsLockIsTypedAndRecoverable() {
+        val lockFile = lockFile()
+        lockFile.parentFile?.mkdirs()
+        val key = SuppliedDatabaseKey.fromPassphraseForTesting("lock-conflict")
+        RandomAccessFile(lockFile, "rw").use { holder ->
+            holder.channel.lock().use {
+                val failed = assertIs<DatabaseOpenResult.Failed>(
+                    SqlCipherDatabase.createNew(context, databaseName, key),
+                )
+                assertEquals(DatabaseOpenFailure.CreationLockUnavailable, failed.failure)
+                assertEquals("lifecycle_shared_lock", failed.diagnostic?.stage)
+                assertFalse(context.getDatabasePath(databaseName).exists())
+                assertCleared(key)
+            }
+        }
+
+        createDatabase(databaseName)
+        assertTrue(lockFile.exists(), "the lock file must persist so all creators lock the same file")
+    }
+
+    /** Runs only on Android 7.0/7.1, where java.nio.file is unavailable. Reported as skipped elsewhere. */
+    @Test
+    fun api24And25LifecycleAndTypedFailures() {
+        Assume.assumeTrue("Requires API 24 or 25", Build.VERSION.SDK_INT < Build.VERSION_CODES.O)
+        createDatabase(databaseName, "correct")
+        requireOpened(
+            SqlCipherDatabase.openExisting(
+                context, databaseName, SuppliedDatabaseKey.fromPassphraseForTesting("correct"),
+            ),
+        ).close()
+
+        val wrongKey = SuppliedDatabaseKey.fromPassphraseForTesting("wrong")
+        val failed = assertIs<DatabaseOpenResult.Failed>(
+            SqlCipherDatabase.openExisting(context, databaseName, wrongKey),
+        )
+        assertEquals(DatabaseOpenFailure.CorruptOrWrongKey, failed.failure)
+        assertCleared(wrongKey)
+
+        val duplicateKey = SuppliedDatabaseKey.fromPassphraseForTesting("correct")
+        assertEquals(
+            DatabaseOpenFailure.DatabaseAlreadyExists,
+            assertIs<DatabaseOpenResult.Failed>(
+                SqlCipherDatabase.createNew(context, databaseName, duplicateKey),
+            ).failure,
+        )
+        assertCleared(duplicateKey)
     }
 
     @Test
@@ -323,9 +491,14 @@ class SqlCipherDatabaseInstrumentedTest {
 
         try {
             val result = SqlCipherDatabase.createNew(context, databaseName, key)
-            assertIs<DatabaseOpenResult.Failed>(result)
+            val failed = assertIs<DatabaseOpenResult.Failed>(result)
+            assertIs<DatabaseOpenFailure.Io>(failed.failure)
+            assertEquals("creation_lock", failed.diagnostic?.stage)
+            assertFalse(failed.toString().contains(databaseName), "failure exposed the database name")
             assertTrue(key.passphrase.all { it == 0.toByte() }, "passphrase bytes were not cleared after lock failure")
         } finally {
+            // This fixture is a directory that deliberately blocks opening the lock-file path.
+            // It is not a live lock file and is removed to restore the test's filesystem state.
             lockFile.delete()
         }
     }
@@ -480,6 +653,18 @@ class SqlCipherDatabaseInstrumentedTest {
             orphanedWal.delete()
         }
     }
+
+    private fun lockFile(): File =
+        File(context.getDatabasePath(databaseName).parentFile, ".$databaseName.create.lock")
+
+    private fun stagingArtifacts(): List<File> =
+        context.getDatabasePath(databaseName).parentFile
+            ?.listFiles()
+            .orEmpty()
+            .filter { it.name.startsWith(".$databaseName.") && it.name.contains(".staging") }
+
+    private fun assertCleared(key: SuppliedDatabaseKey) =
+        assertTrue(key.passphrase.all { it == 0.toByte() }, "supplied key bytes were not cleared")
 
     private data class FileSnapshot(val exists: Boolean, val fingerprint: String?)
 

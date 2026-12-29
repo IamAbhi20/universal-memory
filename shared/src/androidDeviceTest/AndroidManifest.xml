@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission
+        android:name="com.example.universal_memory_application.permission.PUBLICATION_WORKER" />
+
     <queries>
         <package android:name="com.example.universal_memory_application" />
     </queries>
-    <uses-permission android:name="com.example.universal_memory_application.permission.PUBLICATION_WORKER" />
+
 </manifest>

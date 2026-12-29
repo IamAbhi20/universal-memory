@@ -4,24 +4,31 @@ import android.app.Service
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Binder
+import android.os.Build
 import android.os.IBinder
 import android.os.Parcel
 import android.os.Process
 import android.os.SystemClock
+import android.system.Os
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.TimeUnit
 
-/** Shared implementation for two separately declared debug services in separate OS processes. */
+/** Shared implementation for the app-process harness and isolated debug publication workers. */
 @OptIn(SqlCipherTestDriverOnly::class)
 internal abstract class PublicationWorkerBase : Service() {
     private lateinit var executor: ExecutorService
     @Volatile private var activeRun: WorkerRun? = null
+    private val lifecycleLockHeld = AtomicBoolean(false)
+    @Volatile private var lifecycleLockRun: LifecycleLockRun? = null
+    private val databaseSessionHeld = AtomicBoolean(false)
+    @Volatile private var databaseSessionRun: DatabaseSessionRun? = null
     private val workerBinder = WorkerBinder()
 
     override fun onCreate() {
@@ -32,6 +39,8 @@ internal abstract class PublicationWorkerBase : Service() {
     override fun onBind(intent: Intent): IBinder = workerBinder
 
     override fun onDestroy() {
+        lifecycleLockRun?.releaseGate?.countDown()
+        databaseSessionRun?.releaseGate?.countDown()
         executor.shutdownNow()
         super.onDestroy()
     }
@@ -63,7 +72,14 @@ internal abstract class PublicationWorkerBase : Service() {
                         startRun(name, PublicationWorkerProtocol.PAUSE_NONE, verifyOnly = true)
                     }
                     PublicationWorkerProtocol.GET_STATUS -> writeStatus(response)
-                    PublicationWorkerProtocol.RELEASE -> releaseActiveRun()
+                    PublicationWorkerProtocol.RELEASE -> {
+                        releaseActiveRun()
+                        try {
+                            releaseLifecycleLockAndAwait()
+                        } finally {
+                            releaseDatabaseSessionAndAwait()
+                        }
+                    }
                     PublicationWorkerProtocol.TERMINATE -> {
                         val pid = Process.myPid()
                         response.writeInt(pid)
@@ -78,10 +94,36 @@ internal abstract class PublicationWorkerBase : Service() {
                         response.writeInt(if (status.databaseExists) 1 else 0)
                         response.writeInt(status.stagingArtifactCount)
                         response.writeInt(if (status.lockFileExists) 1 else 0)
+                        response.writeLong(status.lifecycleLockInode)
+                        response.writeLong(status.writerLockInode)
                     }
                     PublicationWorkerProtocol.CLEANUP_ARTIFACTS -> {
                         val name = data.readString() ?: throw IllegalArgumentException("Missing database name")
                         cleanupArtifacts(name)
+                    }
+                    PublicationWorkerProtocol.HOLD_LIFECYCLE_LOCK -> {
+                        val name = data.readString() ?: throw IllegalArgumentException("Missing database name")
+                        val acquireTimeoutMillis = data.readLong()
+                        val holdTimeoutMillis = data.readLong()
+                        response.writeInt(if (startLifecycleLockHold(name, acquireTimeoutMillis, holdTimeoutMillis)) 1 else 0)
+                    }
+                    PublicationWorkerProtocol.IS_LIFECYCLE_LOCK_HELD -> {
+                        response.writeInt(if (lifecycleLockHeld.get()) 1 else 0)
+                    }
+                    PublicationWorkerProtocol.TRY_LIFECYCLE_LOCK -> {
+                        val name = data.readString() ?: throw IllegalArgumentException("Missing database name")
+                        val timeoutMillis = data.readLong()
+                        val lock = SqlCipherTestDriver.acquireLifecycleLock(this@PublicationWorkerBase, name, timeoutMillis)
+                        response.writeInt(if (lock != null) 1 else 0)
+                        lock?.close()
+                    }
+                    PublicationWorkerProtocol.HOLD_DATABASE_SESSION -> {
+                        val name = data.readString() ?: throw IllegalArgumentException("Missing database name")
+                        val holdTimeoutMillis = data.readLong()
+                        response.writeInt(if (startDatabaseSessionHold(name, holdTimeoutMillis)) 1 else 0)
+                    }
+                    PublicationWorkerProtocol.IS_DATABASE_SESSION_HELD -> {
+                        response.writeInt(if (databaseSessionHeld.get()) 1 else 0)
                     }
                     else -> return super.onTransact(code, data, response, flags)
                 }
@@ -96,12 +138,137 @@ internal abstract class PublicationWorkerBase : Service() {
         }
     }
 
+    /** Starts lock ownership on the worker executor so Binder remains available for release/status calls. */
+    @Synchronized
+    private fun startLifecycleLockHold(
+        name: String,
+        acquireTimeoutMillis: Long,
+        holdTimeoutMillis: Long,
+    ): Boolean {
+        require(validName(name)) { "Invalid publication worker database name" }
+        require(acquireTimeoutMillis > 0 && holdTimeoutMillis > 0) { "Lock timeouts must be positive" }
+        val previous = lifecycleLockRun
+        check(previous == null || previous.completed.count == 0L) {
+            "A lifecycle lock operation is already active"
+        }
+
+        val run = LifecycleLockRun()
+        lifecycleLockRun = run
+        try {
+            executor.execute {
+                var lock: SqlCipherTestDriverLifecycleLock? = null
+                try {
+                    lock = SqlCipherTestDriver.acquireLifecycleLock(
+                        this@PublicationWorkerBase,
+                        name,
+                        acquireTimeoutMillis,
+                    ) ?: throw IOException("Unable to acquire lifecycle lock")
+                    lifecycleLockHeld.set(true)
+                    if (!run.releaseGate.await(holdTimeoutMillis, TimeUnit.MILLISECONDS)) {
+                        throw IOException("Lifecycle lock hold gate timed out")
+                    }
+                } catch (error: Exception) {
+                    run.failureName = error::class.java.simpleName
+                } finally {
+                    lifecycleLockHeld.set(false)
+                    try {
+                        lock?.close()
+                    } catch (error: Exception) {
+                        run.failureName = run.failureName ?: error::class.java.simpleName
+                    }
+                    run.completed.countDown()
+                }
+            }
+        } catch (error: RejectedExecutionException) {
+            if (lifecycleLockRun === run) lifecycleLockRun = previous
+            throw error
+        }
+        return true
+    }
+
+    private fun releaseLifecycleLockAndAwait() {
+        val run = lifecycleLockRun ?: return
+        run.releaseGate.countDown()
+        if (!run.completed.await(5, TimeUnit.SECONDS)) {
+            throw IOException("Lifecycle lock release did not complete")
+        }
+        // Report each failure once; a later RELEASE must not repeat it.
+        if (lifecycleLockRun === run) lifecycleLockRun = null
+        run.failureName?.let { throw IOException("Lifecycle lock operation failed: $it") }
+    }
+
+    /** Holds a real SQLCipher session in this worker process until the Binder release command. */
+    @Synchronized
+    private fun startDatabaseSessionHold(name: String, holdTimeoutMillis: Long): Boolean {
+        require(validName(name)) { "Invalid publication worker database name" }
+        require(holdTimeoutMillis > 0) { "Session hold timeout must be positive" }
+        val previous = databaseSessionRun
+        check(previous == null || previous.completed.count == 0L) {
+            "A database session hold is already active"
+        }
+        val run = DatabaseSessionRun()
+        databaseSessionRun = run
+        try {
+            executor.execute {
+                var session: SqlCipherTestDriverSession? = null
+                try {
+                    when (val opened = SqlCipherTestDriver.openExisting(
+                        this@PublicationWorkerBase,
+                        name,
+                        TEST_KEY.encodeToByteArray(),
+                    )) {
+                        is SqlCipherTestDriverResult.Opened -> session = opened.session
+                        is SqlCipherTestDriverResult.Failed ->
+                            throw IOException("Unable to open database session: ${opened.failureName}")
+                    }
+                    databaseSessionHeld.set(true)
+                    if (!run.releaseGate.await(holdTimeoutMillis, TimeUnit.MILLISECONDS)) {
+                        throw IOException("Database session hold gate timed out")
+                    }
+                } catch (error: Exception) {
+                    run.failureName = error::class.java.simpleName
+                } finally {
+                    databaseSessionHeld.set(false)
+                    try {
+                        session?.close()
+                    } catch (error: Exception) {
+                        run.failureName = run.failureName ?: error::class.java.simpleName
+                    }
+                    run.completed.countDown()
+                }
+            }
+        } catch (error: RejectedExecutionException) {
+            if (databaseSessionRun === run) databaseSessionRun = previous
+            throw error
+        }
+        return true
+    }
+
+    private fun releaseDatabaseSessionAndAwait() {
+        val run = databaseSessionRun ?: return
+        run.releaseGate.countDown()
+        if (!run.completed.await(5, TimeUnit.SECONDS)) {
+            throw IOException("Database session release did not complete")
+        }
+        if (databaseSessionRun === run) databaseSessionRun = null
+        run.failureName?.let { throw IOException("Database session operation failed: $it") }
+    }
+
     private fun authorizeCaller(): Boolean {
         val uid = Binder.getCallingUid()
         if (checkCallingPermission(WORKER_PERMISSION) != PackageManager.PERMISSION_GRANTED) return false
         val packages = packageManager.getPackagesForUid(uid)?.toSet() ?: return false
         if (packages.size != 1 || INSTRUMENTATION_PACKAGE !in packages) return false
         if (packageManager.getApplicationInfo(INSTRUMENTATION_PACKAGE, 0).uid != uid) return false
+        return hasMatchingSigner()
+    }
+
+    private fun hasMatchingSigner(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            // SigningInfo requires API 28.
+            return packageManager.checkSignatures(packageName, INSTRUMENTATION_PACKAGE) ==
+                PackageManager.SIGNATURE_MATCH
+        }
 
         val caller = packageManager.getPackageInfo(
             INSTRUMENTATION_PACKAGE,
@@ -192,6 +359,7 @@ internal abstract class PublicationWorkerBase : Service() {
                 }
                 is SqlCipherTestDriverResult.Failed -> {
                     run.failureName = result.failureName
+                    run.failureStage = result.diagnosticStage
                     run.result = if (result.failureName == "DatabaseAlreadyExists") {
                         PublicationWorkerProtocol.RESULT_ALREADY_EXISTS
                     } else {
@@ -230,6 +398,7 @@ internal abstract class PublicationWorkerBase : Service() {
         reply.writeString(run?.failureName)
         reply.writeString(run?.probeValue)
         reply.writeString(run?.probeRoundTripValue)
+        reply.writeString(run?.failureStage)
     }
 
     private fun inspectArtifacts(name: String): PublicationArtifactStatus {
@@ -249,8 +418,12 @@ internal abstract class PublicationWorkerBase : Service() {
             },
             stagingArtifactCount = stagingCount,
             lockFileExists = lockFile.exists(),
+            lifecycleLockInode = inodeOf(lockFile),
+            writerLockInode = inodeOf(File(parent, ".${name}.writer.lock")),
         )
     }
+
+    private fun inodeOf(file: File): Long = if (file.exists()) Os.stat(file.absolutePath).st_ino else -1L
 
     private fun cleanupArtifacts(name: String) {
         require(validName(name)) { "Invalid publication worker database name" }
@@ -267,10 +440,8 @@ internal abstract class PublicationWorkerBase : Service() {
                 throw IOException("Unable to clean test staging artifact")
             }
         }
-        val lockFile = File(parent, ".${name}.create.lock")
-        if (lockFile.exists() && !lockFile.delete()) {
-            throw IOException("Unable to clean test creation lock")
-        }
+        // Deliberately retain the lifecycle lock file: unlinking it could split lock ownership
+        // across different inodes if another process still has it open.
     }
 
     private fun validName(name: String): Boolean =
@@ -278,6 +449,18 @@ internal abstract class PublicationWorkerBase : Service() {
 
     private fun digest(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
+    private class LifecycleLockRun {
+        val releaseGate = CountDownLatch(1)
+        val completed = CountDownLatch(1)
+        @Volatile var failureName: String? = null
+    }
+
+    private class DatabaseSessionRun {
+        val releaseGate = CountDownLatch(1)
+        val completed = CountDownLatch(1)
+        @Volatile var failureName: String? = null
+    }
 
     private class WorkerRun(
         val name: String,
@@ -289,6 +472,7 @@ internal abstract class PublicationWorkerBase : Service() {
         @Volatile var failureName: String? = null
         @Volatile var probeValue: String? = null
         @Volatile var probeRoundTripValue: String? = null
+        @Volatile var failureStage: String? = null
         val releaseGate = CountDownLatch(1)
     }
 
@@ -303,3 +487,4 @@ internal abstract class PublicationWorkerBase : Service() {
 /** The A and B components are intentionally separate to guarantee distinct OS processes. */
 internal class PublicationWorkerService : PublicationWorkerBase()
 internal class PublicationWorkerBService : PublicationWorkerBase()
+internal class PublicationMainProcessWorkerService : PublicationWorkerBase()

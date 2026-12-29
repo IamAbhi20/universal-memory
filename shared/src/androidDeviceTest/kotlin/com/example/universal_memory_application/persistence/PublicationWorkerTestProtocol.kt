@@ -12,6 +12,11 @@ internal object PublicationWorkerProtocol {
     const val TERMINATE = PING + 5
     const val INSPECT_ARTIFACTS = PING + 6
     const val CLEANUP_ARTIFACTS = PING + 7
+    const val HOLD_LIFECYCLE_LOCK = PING + 8
+    const val IS_LIFECYCLE_LOCK_HELD = PING + 9
+    const val TRY_LIFECYCLE_LOCK = PING + 11
+    const val HOLD_DATABASE_SESSION = PING + 12
+    const val IS_DATABASE_SESSION_HELD = PING + 13
 
     const val STAGE_IDLE = 0
     const val STAGE_RUNNING = 1
@@ -42,10 +47,14 @@ internal data class PublicationWorkerStatus(
     val failureName: String?,
     val probeValue: String?,
     val probeRoundTripValue: String?,
+    val failureStage: String?,
 )
 
 internal data class PublicationArtifactStatus(
     val databaseExists: Boolean,
     val stagingArtifactCount: Int,
     val lockFileExists: Boolean,
+    /** Inode numbers, or -1 when the file does not exist. */
+    val lifecycleLockInode: Long,
+    val writerLockInode: Long,
 )

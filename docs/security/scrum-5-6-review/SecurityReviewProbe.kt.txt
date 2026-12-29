@@ -1,0 +1,127 @@
+package com.example.universal_memory_application.persistence
+
+import android.system.Os
+import android.util.Log
+import androidx.test.InstrumentationRegistry
+import org.junit.Test
+import java.io.File
+import java.io.RandomAccessFile
+import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+
+/** Records observed behavior for the security review. It asserts nothing. Synthetic data only. */
+class SecurityReviewProbe {
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private fun out(m: String) { Log.i("UMAPROBE", m) }
+    private fun key(v: String) = SuppliedDatabaseKey.fromPassphraseForTesting(v)
+    private fun file(n: String) = context.getDatabasePath(n)
+    private fun show(r: DatabaseOpenResult) = when (r) {
+        is DatabaseOpenResult.Opened -> "Opened"
+        is DatabaseOpenResult.Failed -> "Failed(${r.failure::class.simpleName}, stage=${r.diagnostic?.stage}, ex=${r.diagnostic?.exceptionClass?.substringAfterLast('.')})"
+    }
+    private fun create(n: String, k: SuppliedDatabaseKey = key("k")): SqlCipherDatabase =
+        (SqlCipherDatabase.createNew(context, n, k) as DatabaseOpenResult.Opened).session as SqlCipherDatabase
+    private fun open(n: String, k: SuppliedDatabaseKey = key("k"), s: DatabaseMigrationRegistry? = null) =
+        if (s == null) SqlCipherDatabase.openExisting(context, n, k) else SqlCipherDatabase.openExisting(context, n, k, s)
+    private fun DatabaseOpenResult.closeIt(): DatabaseOpenResult { (this as? DatabaseOpenResult.Opened)?.session?.close(); return this }
+    private fun probe(id: String, block: (String) -> Unit) {
+        val name = "probe-${id.lowercase()}-${System.nanoTime()}.db"
+        try { block(name) } catch (e: Throwable) { out("$id threw ${e::class.java.name}") }
+    }
+
+    @Test fun p01EmptyKey() = probe("P01") { n ->
+        val r = SqlCipherDatabase.createNew(context, n, key(""))
+        (r as? DatabaseOpenResult.Opened)?.session?.writeProbe("synthetic-plaintext-marker")
+        r.closeIt()
+        val b = file(n).readBytes()
+        out("P01 empty key: create=${show(r)} header='${String(b, 0, 15, Charsets.ISO_8859_1)}' markerReadable=${String(b, Charsets.ISO_8859_1).contains("synthetic-plaintext-marker")}")
+    }
+
+    @Test fun p02ReusedKey() = probe("P02") { n ->
+        val k = key("sixteen-byte-key"); create(n, k).close()
+        val second = "b$n"; val r = SqlCipherDatabase.createNew(context, second, k).closeIt()
+        out("P02 consumed key reused: create=${show(r)} opensWithAllZeroKey=${show(open(second, SuppliedDatabaseKey.fromPassphraseBytesForTesting(ByteArray(16))).closeIt())}")
+    }
+
+    @Test fun p03RawKeySyntax() = probe("P03") { n ->
+        val hex = "ab".repeat(32); create(n, key("x'$hex'")).close()
+        out("P03 passphrase x'<64 hex>': opensWithDifferentTextSameHex=${show(open(n, key("x'${hex.uppercase()}'")).closeIt())}")
+    }
+
+    @Test fun p04CloseDuringTransaction() = probe("P04") { n ->
+        val db = create(n); db.writeProbe("before"); val inTx = CountDownLatch(1); val go = CountDownLatch(1)
+        val ex = Executors.newSingleThreadExecutor()
+        val f = ex.submit<String> { try { db.transaction { writeProbe("in-flight"); inTx.countDown(); go.await(10, TimeUnit.SECONDS); writeProbe("after-exclusive-granted") }; "committed" } catch (e: Throwable) { "threw ${e::class.java.simpleName}" } }
+        inTx.await(10, TimeUnit.SECONDS)
+        val closed = runCatching { db.close() }.exceptionOrNull()?.let { it::class.java.simpleName } ?: "returned normally"
+        val lock = DatabaseLifecycleFileLockProvider(context).acquire(n, 1_000)
+        out("P04 close() during another thread's transaction: close=$closed exclusiveLeaseGranted=${lock != null}")
+        go.countDown(); val tx = f.get(15, TimeUnit.SECONDS); lock?.close(); ex.shutdown()
+        val r = open(n); val v = (r as? DatabaseOpenResult.Opened)?.session?.readProbe(); r.closeIt()
+        out("P04 transaction under exclusive lease: $tx; persistedValue=$v")
+        out("P04 next open in the same process: ${show(r)}; journalPresent=${File(file(n).path + "-journal").exists()}")
+    }
+
+    @Test fun p05ZeroLengthFile() = probe("P05") { n ->
+        create(n).close(); RandomAccessFile(file(n), "rw").use { it.setLength(0) }
+        val r = open(n).closeIt(); out("P05 file truncated to 0 bytes: open=${show(r)} sizeAfter=${file(n).length()}")
+    }
+
+    @Test fun p06LocaleChange() = probe("P06") { n ->
+        create(n).close(); val before = file(n).readBytes(); val old = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.JAPAN)
+            val r = open(n, s = DatabaseMigrationRegistry(1, 2, listOf(DatabaseMigration(1, 2) { }))).closeIt()
+            out("P06 locale changed, version rejected: open=${show(r)} fileUnchanged=${before.contentEquals(file(n).readBytes())}")
+        } finally { Locale.setDefault(old) }
+    }
+
+    @Test fun p07Configuration() = probe("P07") { n ->
+        val db = create(n)
+        for (p in listOf("cipher_version", "cipher_provider", "cipher_page_size", "kdf_iter", "cipher_kdf_algorithm", "cipher_hmac_algorithm", "cipher_use_hmac", "cipher_plaintext_header_size", "cipher_memory_security", "cipher_log_level", "temp_store", "secure_delete", "journal_mode", "synchronous", "foreign_keys", "trusted_schema", "compile_options"))
+            out("P07 PRAGMA $p = ${runCatching { if (p == "compile_options") db.queryStringForTesting("SELECT group_concat(compile_options, ' ') FROM pragma_compile_options WHERE compile_options LIKE '%TEMP_STORE%' OR compile_options LIKE '%LOAD_EXT%' OR compile_options LIKE '%THREADSAFE%'") else db.queryStringForTesting("PRAGMA $p") }.getOrElse { it::class.java.simpleName }}")
+        db.close()
+        val dir = file(n).parentFile!!
+        dir.listFiles().orEmpty().filter { it.name.contains(n) }.forEach { out("P07 mode ${it.name.replace(n, "<db>")} ${(Os.stat(it.path).st_mode and 511).toString(8)}") }
+        out("P07 mode <databases dir> ${(Os.stat(dir.path).st_mode and 511).toString(8)}")
+    }
+
+    @Test fun p08WalPoolAfterKeyCleared() = probe("P08") { n ->
+        val db = create(n); db.writeProbe("v"); db.enableWalForTesting(); val ex = Executors.newSingleThreadExecutor()
+        var r = "?"; db.transaction { writeProbe("w"); r = ex.submit<String> { try { "read=${db.readProbe()}" } catch (e: Throwable) { "threw ${e::class.java.simpleName}" } }.get(40, TimeUnit.SECONDS) }
+        out("P08 WAL second connection after key array cleared: $r"); ex.shutdown(); db.close()
+    }
+
+    @Test fun p09SidecarNames() = probe("P09") { n ->
+        create(n).close(); val j = "$n-journal"; val r = SqlCipherDatabase.createNew(context, j, key("j")).closeIt()
+        val o = open(n).closeIt(); out("P09 database named '<db>-journal': create=${show(r)} openMain=${show(o)} journalNamedDbStillExists=${file(j).exists()} reopen=${show(open(j, key("j")).closeIt())}")
+    }
+
+    @Test fun p10PrefixCollision() = probe("P10") { n ->
+        var inner: DatabaseOpenResult? = null
+        val r = SqlCipherDatabase.createNew(context, "$n.x", key("k"), DatabasePublicationHooks(beforePublish = { inner = SqlCipherDatabase.createNew(context, n, key("k")).closeIt() })).closeIt()
+        out("P10 creating '<db>' while '<db>.x' is staging: ${show(inner!!)} outer=${show(r)}")
+    }
+
+    @Test fun p11PermissionFailure() = probe("P11") { n ->
+        create(n).close(); Os.chmod(file(n).path, 0)
+        val r = open(n).closeIt(); Os.chmod(file(n).path, 384)
+        out("P11 file unreadable (mode 000): open=${show(r)} afterRestore=${show(open(n).closeIt())}")
+    }
+
+    @Test fun p12TriggerTail() = probe("P12") { n ->
+        val db = create(n); db.writeProbe("original")
+        val sql = "CREATE TRIGGER t AFTER DELETE ON scr5_probe BEGIN SELECT 1; END; UPDATE scr5_probe SET value = CASE WHEN 1 THEN 'changed' END"
+        val r = runCatching { db.transaction { executeMigrationSql(sql) } }.exceptionOrNull()?.let { it::class.java.simpleName } ?: "accepted"
+        out("P12 second statement after trigger: $r; secondStatementRan=${db.readProbe() == "changed"}"); db.close()
+    }
+
+    @Test fun p13QuarantineScope() = probe("P13") { n ->
+        create(n).close(); val p = DatabaseLifecycleFileLockProvider(context); fun c() = DatabaseLifecycleCoordinator(n, p, { _, a -> a() == 0 }, 1_000, 1_000)
+        val a = c(); (a.openSession { (open(n) as DatabaseOpenResult.Opened).session } as DatabaseLifecycleOpenResult.Opened).session.close()
+        (a.beginMigration() as DatabaseMigrationStartResult.Acquired).lease.close()
+        out("P13 after unvalidated migration: coordinator=${a.state()} directOpen=${show(open(n).closeIt())} secondCoordinator=${c().openSession { (open(n) as DatabaseOpenResult.Opened).session }::class.simpleName}")
+    }
+}

@@ -14,7 +14,7 @@ This roadmap is milestone-based and has no calendar deadlines. [Product Vision](
 
 ## M1 — Domain foundation
 
-**Status:** Documentation complete; ready for independent review. Application implementation and technical validation remain out of scope.
+**Status:** Specification approved on 27 December 2026; see [the approval record](validation/evidence/M1/README.md) for the decision and missing evidence. Domain code is not implemented, and technical validation remains open.
 
 - **Objective:** Define a small, testable language and behavior model for capture-to-retrieval.
 - **Scope:** Archive item, source/provenance, capture input, extraction result/status, classification, and retrieval criteria as user-facing concepts.
@@ -25,6 +25,8 @@ This roadmap is milestone-based and has no calendar deadlines. [Product Vision](
 - **Out of scope:** Database schema, auth, sync, semantic search, knowledge graph, numeric targets without baseline evidence.
 
 ## M2 — Local persistence and security
+
+**Status:** In progress. SCRUM-5 provides an Android encrypted database foundation, and SCRUM-6 adds lifecycle locking and migration building blocks; both have partial evidence. [API 24/25](issues/android-api-24-25-persistence-compatibility.md) is unverified, a gap the owner accepted. iOS, key wrapping/recovery, the archive schema, migration orchestration and recovery ([ADR 0008](decisions/0008-migration-snapshot-receipt-and-recovery.md), design only), backup/export, and deletion remain open. The required human security review is outstanding.
 
 - **Objective:** Persist an archive durably and offline with validated database compatibility and a separately validated platform key/recovery design.
 - **Scope:** SQLCipher compatibility, schema/migrations, file/blob treatment, platform-specific key protection, local backup/restore, user-initiated archive export, backup exclusions, corruption handling, and deletion/lifecycle policy.

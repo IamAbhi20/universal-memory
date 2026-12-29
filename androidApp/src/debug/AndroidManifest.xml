@@ -14,5 +14,9 @@
             android:exported="true"
             android:permission="com.example.universal_memory_application.permission.PUBLICATION_WORKER"
             android:process=":publication_worker_b" />
+        <service
+            android:name="com.example.universal_memory_application.persistence.PublicationMainProcessWorkerService"
+            android:exported="true"
+            android:permission="com.example.universal_memory_application.permission.PUBLICATION_WORKER" />
     </application>
 </manifest>

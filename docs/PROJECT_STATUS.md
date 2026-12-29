@@ -6,9 +6,24 @@ UniversalMemory is an Android-first, local-first personal memory and retrieval p
 
 ## Current milestone
 
-**M1 — Domain foundation: documentation complete and ready for independent review.** M0's minimal native UI/KMP project foundation remains present. M1 is a domain specification milestone; it does not implement the domain in application code or validate storage, cryptography, sync, or extraction infrastructure.
+**M2 — Local persistence and security: in progress.** The owner decided to proceed to M2 on 27 December 2026. SCRUM-5 adds an Android encrypted database foundation. SCRUM-6 adds lifecycle locking and migration building blocks, not production migration or recovery. The rest of M2 remains open.
 
-M1 completion means the accepted D001–D014 semantics, entity/cardinality model, lifecycle state machines, invariants, acceptance scenarios, open questions, and validation register are documented. It does not mean M1 has received the requested second Antigravity review or owner approval.
+**M1 — Domain foundation: specification approved.** The second independent Antigravity review returned APPROVE on 27 December 2026. The report is not archived and the reviewed commit is not recorded; see [the approval record](validation/evidence/M1/README.md).
+
+These are separate states:
+
+| Area | State |
+|---|---|
+| M1 specification | Approved |
+| M1 domain code | Not implemented |
+| M1 technical validation | Open; see [the validation register](domain/VALIDATION_REGISTER.md) |
+| M2 implementation | In progress; Android database foundation only |
+| SCRUM-5 implementation authorization date | Not recorded |
+| SCRUM-5 human security review | Not recorded |
+| SCRUM-6 [current scope](issues/scrum-6-migration-recovery-design.md) | Implemented on Android, uncommitted; sign-off blockers F1 to F3 fixed, [other findings](security/scrum-5-6-review/FINDINGS.md) open; ticket not closed |
+| SCRUM-6 migration orchestration, snapshots, receipts, recovery | Deferred; [ADR 0008](decisions/0008-migration-snapshot-receipt-and-recovery.md) design baseline only |
+| API 24/25 runtime verification | Not run; gap accepted by the owner on 29 December 2026 |
+| SCRUM-6 human security review | Outstanding; [review package](security/scrum-5-6-review/README.md) prepared |
 
 ## Implemented foundation
 
@@ -18,7 +33,9 @@ M1 completion means the accepted D001–D014 semantics, entity/cardinality model
 - `:shared` exposes the minimal `GreetingKt.applicationGreeting()` interoperability example, used from Android and Swift. It is not a product domain API.
 - Shared common, Android host, and iOS test source files cover the greeting example.
 - Android uses the currently configured JetBrains Compose dependencies in `:androidApp`. The shared module applies no Compose plugin and declares no shared Compose UI dependencies.
-- Android device-test configuration and an Android test runner are present in `shared/build.gradle.kts`; there are currently no files under `shared/src/androidDeviceTest/`.
+- `shared/src/androidMain/` contains an internal SQLCipher adapter for creating and opening an encrypted database with supplied test keys. It has only a probe table and is not connected to the app.
+- `shared/src/androidDeviceTest/` contains instrumentation tests for the adapter. The archived Android 12 run has 38 tests: 35 passed, 3 expected skips, 0 failures. See [SCRUM-5 evidence](validation/evidence/SCRUM-5/README.md).
+- SCRUM-6 adds cross-process lifecycle locks, schema-version classification on open, a migration registry with an atomic per-step executor, and a lifecycle coordinator. Neither the executor nor the coordinator has a production caller. Before the security fixes, each of two devices ran 75 tests: 71 passed, 4 skipped, 0 failed. After them, each of the same two devices ran 98 tests: 94 passed, 4 skipped, 0 failed. See [SCRUM-6 evidence](validation/evidence/SCRUM-6/README.md).
 - M1 domain specification is documented under `docs/domain/`: glossary, model, invariants, accepted D001–D014 decisions, independent lifecycle state machines, Given/When/Then acceptance scenarios, open questions, and a technical validation register. The post-review correction pass now covers per-Artifact deletion epochs, HISTORICAL Captures, deduplication incarnations, extraction convergence/fencing, annotation conflicts, and PARTIAL-result preservation.
 
 ## Toolchain configuration
@@ -39,17 +56,18 @@ The command outputs were not archived in the repository. They have not been inde
 
 ## Planned and not implemented
 
-The repository does not yet implement a production archive/domain model in application code, capture engine, OCR or extraction pipeline, classification, indexing/search, retrieval filters or evidence preview flow, authentication, SQLCipher persistence, key-management/recovery, cloud backend, encrypted blob storage, sync, telemetry, or attention/reminder engine. The domain model is currently specification-only.
+The repository does not yet implement a production archive/domain model in application code, capture engine, OCR or extraction pipeline, classification, indexing/search, retrieval filters or evidence preview flow, authentication, production archive persistence (archive schema, migration orchestration, snapshots, receipts and recovery, and app integration), key-management/recovery, cloud backend, encrypted blob storage, sync, telemetry, or attention/reminder engine. The domain model is currently specification-only.
 
-The architecture and decision documents describe constraints and proposals; proposed components are not implementation evidence. The SQLCipher compatibility, key-wrapping/recovery, and encrypted-sync spikes are marked **Not run** with no evidence recorded. See [architecture](architecture/overview.md), [ADRs](decisions/), and [spikes](spikes/).
+The architecture and decision documents describe constraints and proposals; proposed components are not implementation evidence. The SQLCipher compatibility spike has partial Android evidence only. The key-wrapping/recovery and encrypted-sync spikes are marked **Not run** with no evidence recorded. ADR 0003 remains Proposed: Android adapter evidence does not validate iOS, production key recovery, or the complete encryption architecture. See [architecture](architecture/overview.md), [ADRs](decisions/), and [spikes](spikes/).
 
 ## Known technical debt
 
+- The Android database adapter no longer uses APIs above 24, but it has never been run on API 24 or 25. The owner accepted that gap on 29 December 2026; it is not a pass. The owner requires `minSdk` 24 to be preserved. See [the engineering issue](issues/android-api-24-25-persistence-compatibility.md).
 - Android application ID and source namespaces still use the template `com.example.universal_memory_application`; this is not a final release identifier.
 - The iOS bundle identifier remains a template value in `iosApp/Configuration/Config.xcconfig` (`com.example.universal_memory_application.Universalmemoryapplication$(TEAM_ID)`; `TEAM_ID` is blank).
-- Android manifest currently enables backup; define and validate personal-data backup behavior before storing archive data.
+- Android backup and device transfer are disabled. Define and validate a personal-data backup policy before storing archive data.
 - Gradle deprecation warnings were reported in earlier work; the source has not been isolated.
-- No application domain model exists beyond the greeting example; the M1 domain model is documentation only. M1 has not been approved by the second independent review.
-- SQLCipher driver compatibility, key protection/recovery, export/restore, deletion semantics, sync behavior, and privacy/telemetry policy still require design and validation.
+- No application domain model exists beyond the greeting example; the approved M1 domain model is documentation only.
+- SQLCipher compatibility beyond the recorded Android evidence, key protection/recovery, export/restore, deletion semantics, sync behavior, and privacy/telemetry policy still require design and validation.
 
-For current branch, commit, and worktree details, use [the current handoff](handoffs/CURRENT_HANDOFF.md), which is intentionally the only continuity document that snapshots ephemeral Git state. M2 has not started; all entries in [the technical validation register](domain/VALIDATION_REGISTER.md) remain NOT VALIDATED.
+For current branch, commit, and worktree details, use [the current handoff](handoffs/CURRENT_HANDOFF.md), which is intentionally the only continuity document that snapshots ephemeral Git state. All experiments in [the technical validation register](domain/VALIDATION_REGISTER.md) remain NOT VALIDATED.

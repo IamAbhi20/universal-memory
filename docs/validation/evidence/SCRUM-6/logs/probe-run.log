@@ -1,0 +1,115 @@
+command: ANDROID_SERIAL=<emulator> ./gradlew :shared:connectedAndroidDeviceTest -P...class=...SecurityReviewProbe
+started: 2026-12-29T15:02:16Z
+---
+Reusing configuration cache.
+> Task :androidApp:preBuild UP-TO-DATE
+> Task :shared:androidPreBuild UP-TO-DATE
+> Task :androidApp:preDebugBuild UP-TO-DATE
+> Task :shared:preAndroidMainBuild UP-TO-DATE
+> Task :androidApp:generateDebugAssets UP-TO-DATE
+> Task :androidApp:javaPreCompileDebug UP-TO-DATE
+> Task :androidApp:generateDebugResources UP-TO-DATE
+> Task :androidApp:generateDebugGlobalSynthetics UP-TO-DATE
+> Task :androidApp:desugarDebugFileDependencies UP-TO-DATE
+> Task :shared:generateAndroidMainEmptyResourceFiles UP-TO-DATE
+> Task :androidApp:mapDebugSourceSetPaths UP-TO-DATE
+> Task :shared:kmpPartiallyResolvedDependenciesChecker
+> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :androidApp:packageDebugResources UP-TO-DATE
+> Task :androidApp:extractDeepLinksDebug UP-TO-DATE
+> Task :androidApp:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :androidApp:mergeDebugJniLibFolders UP-TO-DATE
+> Task :shared:mergeAndroidMainJniLibFolders UP-TO-DATE
+> Task :shared:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :shared:writeAndroidMainAarMetadata UP-TO-DATE
+> Task :shared:copyAndroidMainJniLibsProjectOnly UP-TO-DATE
+> Task :shared:processAndroidMainManifest UP-TO-DATE
+> Task :shared:compileAndroidMain UP-TO-DATE
+> Task :androidApp:checkDebugDuplicateClasses UP-TO-DATE
+> Task :shared:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :shared:processAndroidMainJavaRes UP-TO-DATE
+> Task :androidApp:mergeDebugResources UP-TO-DATE
+> Task :shared:bundleLibRuntimeToDirAndroidMain UP-TO-DATE
+> Task :androidApp:validateSigningDebug UP-TO-DATE
+> Task :androidApp:writeDebugAppMetadata UP-TO-DATE
+> Task :androidApp:writeDebugSigningConfigVersions UP-TO-DATE
+> Task :androidApp:mergeDebugAssets UP-TO-DATE
+> Task :androidApp:compressDebugAssets UP-TO-DATE
+> Task :shared:preAndroidDeviceTestBuild UP-TO-DATE
+> Task :androidApp:processDebugNavigationResources UP-TO-DATE
+> Task :shared:androidJar UP-TO-DATE
+> Task :shared:generateAndroidDeviceTestResources UP-TO-DATE
+> Task :androidApp:compileDebugNavigationResources UP-TO-DATE
+> Task :androidApp:mergeDebugNativeLibs UP-TO-DATE
+> Task :androidApp:checkDebugAarMetadata UP-TO-DATE
+> Task :shared:generateAndroidDeviceTestAssets UP-TO-DATE
+> Task :shared:packageAndroidDeviceTestResources UP-TO-DATE
+> Task :androidApp:parseDebugLocalResources UP-TO-DATE
+> Task :androidApp:stripDebugDebugSymbols UP-TO-DATE
+> Task :shared:processAndroidDeviceTestJavaRes NO-SOURCE
+> Task :androidApp:generateDebugRFile UP-TO-DATE
+> Task :shared:processAndroidDeviceTestNavigationResources UP-TO-DATE
+> Task :androidApp:mergeLibDexDebug UP-TO-DATE
+> Task :shared:desugarAndroidDeviceTestFileDependencies UP-TO-DATE
+> Task :shared:parseAndroidDeviceTestLocalResources UP-TO-DATE
+> Task :shared:generateAndroidDeviceTestRFile UP-TO-DATE
+> Task :shared:mergeAndroidDeviceTestAssets UP-TO-DATE
+> Task :shared:checkAndroidDeviceTestAarMetadata UP-TO-DATE
+> Task :androidApp:processDebugMainManifest UP-TO-DATE
+> Task :shared:mapAndroidDeviceTestSourceSetPaths UP-TO-DATE
+> Task :shared:compressAndroidDeviceTestAssets UP-TO-DATE
+> Task :shared:compileAndroidDeviceTestNavigationResources UP-TO-DATE
+> Task :androidApp:mergeExtDexDebug UP-TO-DATE
+> Task :androidApp:processDebugManifest UP-TO-DATE
+> Task :androidApp:processDebugManifestForPackage UP-TO-DATE
+> Task :shared:mergeAndroidDeviceTestJniLibFolders UP-TO-DATE
+> Task :shared:mergeAndroidDeviceTestJavaResource UP-TO-DATE
+> Task :shared:validateSigningAndroidDeviceTest UP-TO-DATE
+> Task :shared:writeAndroidDeviceTestSigningConfigVersions UP-TO-DATE
+> Task :androidApp:compileDebugKotlin UP-TO-DATE
+> Task :shared:mergeAndroidDeviceTestResources UP-TO-DATE
+> Task :androidApp:compileDebugJavaWithJavac NO-SOURCE
+> Task :shared:checkAndroidDeviceTestDuplicateClasses UP-TO-DATE
+> Task :androidApp:processDebugJavaRes UP-TO-DATE
+> Task :shared:mergeAndroidDeviceTestNativeLibs UP-TO-DATE
+> Task :shared:mergeLibDexAndroidDeviceTest UP-TO-DATE
+> Task :shared:stripAndroidDeviceTestDebugSymbols UP-TO-DATE
+> Task :shared:compileAndroidDeviceTest UP-TO-DATE
+> Task :shared:mergeExtDexAndroidDeviceTest UP-TO-DATE
+> Task :shared:mergeAndroidDeviceTestManifest UP-TO-DATE
+> Task :shared:processAndroidDeviceTestManifest UP-TO-DATE
+> Task :androidApp:mergeDebugJavaResource UP-TO-DATE
+> Task :shared:processAndroidDeviceTestResources UP-TO-DATE
+> Task :shared:dexBuilderAndroidDeviceTest UP-TO-DATE
+> Task :shared:mergeProjectDexAndroidDeviceTest UP-TO-DATE
+> Task :shared:packageAndroidDeviceTest UP-TO-DATE
+> Task :shared:createAndroidDeviceTestApkListingFileRedirect UP-TO-DATE
+> Task :androidApp:processDebugResources UP-TO-DATE
+> Task :androidApp:dexBuilderDebug UP-TO-DATE
+> Task :androidApp:mergeProjectDexDebug UP-TO-DATE
+> Task :androidApp:packageDebug UP-TO-DATE
+> Task :androidApp:createDebugApkListingFileRedirect UP-TO-DATE
+
+> Task :androidApp:installDebug
+Installing APK 'androidApp-debug.apk' on 'Pixel_10_Pro(AVD) - 16' for :androidApp:debug
+Installed on 1 device.
+Starting 13 tests on Pixel_10_Pro(AVD) - 16
+
+> Task :shared:connectedAndroidDeviceTest
+
+Pixel_10_Pro(AVD) - 16 Tests 2/13 completed. (0 skipped) (0 failed)
+Pixel_10_Pro(AVD) - 16 Tests 3/13 completed. (0 skipped) (0 failed)
+Pixel_10_Pro(AVD) - 16 Tests 4/13 completed. (0 skipped) (0 failed)
+Pixel_10_Pro(AVD) - 16 Tests 6/13 completed. (0 skipped) (0 failed)
+Pixel_10_Pro(AVD) - 16 Tests 7/13 completed. (0 skipped) (0 failed)
+Pixel_10_Pro(AVD) - 16 Tests 9/13 completed. (0 skipped) (0 failed)
+Pixel_10_Pro(AVD) - 16 Tests 11/13 completed. (0 skipped) (0 failed)
+Pixel_10_Pro(AVD) - 16 Tests 12/13 completed. (0 skipped) (0 failed)
+Finished 13 tests on Pixel_10_Pro(AVD) - 16
+
+BUILD SUCCESSFUL in 2m 9s
+78 actionable tasks: 3 executed, 75 up-to-date
+Configuration cache entry reused.
+---
+finished: 2026-12-29T15:04:31Z
+exit status: 0

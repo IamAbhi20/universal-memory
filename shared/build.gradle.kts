@@ -48,3 +48,9 @@ kotlin {
         }
     }
 }
+
+// The cross-process tests bind worker services inside the installed debug app, which this
+// module's test APK does not contain. Without this, they run against a stale app build.
+tasks.matching { it.name == "connectedAndroidDeviceTest" }.configureEach {
+    dependsOn(":androidApp:installDebug")
+}

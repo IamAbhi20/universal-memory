@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.universal_memory_application.persistence.DatabaseMigrationSqlTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-29T15:57:02.610Z" hostname="redacted" time="0.012">
+  <properties/>
+  <testcase name="textThatExecSqlWouldSilentlyIgnoreIsRejected" classname="com.example.universal_memory_application.persistence.DatabaseMigrationSqlTest" time="0.011"/>
+  <testcase name="statementsThatBypassVersioningOrAtomicityAreRejected" classname="com.example.universal_memory_application.persistence.DatabaseMigrationSqlTest" time="0.0"/>
+  <testcase name="schemaAndDataStatementsAreAllowed" classname="com.example.universal_memory_application.persistence.DatabaseMigrationSqlTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
