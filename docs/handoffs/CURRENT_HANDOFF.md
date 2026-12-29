@@ -4,9 +4,9 @@
 
 - **Project:** UniversalMemory — Android-first, local-first personal memory and retrieval.
 - **Repository:** https://github.com/IamAbhi20/universal-memory
-- **Branch / HEAD:** `main` / `b228acf` (`Complete SCRUM-5 encrypted database foundation`).
+- **Remote branch / HEAD:** `origin/main` / `5e623c874388bdf63d7c444922213fd01de4d54e` (`SCRUM-6: add database lifecycle locking, migration building blocks and security fixes`), verified on GitHub 30 December 2026.
 - **Milestone:** M1 specification approved. M2 in progress.
-- **Git state:** source, test, Gradle and documentation changes for the API 24/25 fix and SCRUM-6 are uncommitted. No dependency changed. Obsolete SCRUM-6 working files were removed from the repository root.
+- **Git state:** SCRUM-5/SCRUM-6 implementation and documentation commits are pushed to `main`. The local working-tree state was not rechecked while preparing this handoff. No implementation changes are part of this documentation follow-up.
 
 ## Decisions recorded
 
@@ -39,4 +39,4 @@ ADR 0003 remains Proposed. Android adapter evidence does not validate iOS, produ
 
 ## Immediate next action
 
-The security fixes are validated on both devices. The owner reviews the diff and authorizes a commit, and an independent human completes the sign-off form in [the review package](../security/scrum-5-6-review/README.md) against that commit. F12 needs an owner decision. The key-wrapping and recovery spike follows; ADR 0008 depends on SCRUM-7's design.
+Arrange an independent human security review of the exact SCRUM-5/SCRUM-6 commit `5e623c874388bdf63d7c444922213fd01de4d54e`. Follow the fixed-commit procedure in the [review package](../security/scrum-5-6-review/README.md); the reviewer must read the SCRUM-5 persistence code in full as well as the SCRUM-6 diff. The review package is not an approval, and no human sign-off is recorded. API 24/25 runtime verification remains an accepted, explicitly untested gap. F12 needs an owner decision. The key-wrapping and recovery spike follows; ADR 0008 depends on SCRUM-7's design.

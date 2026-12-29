@@ -20,7 +20,7 @@ These are separate states:
 | M2 implementation | In progress; Android database foundation only |
 | SCRUM-5 implementation authorization date | Not recorded |
 | SCRUM-5 human security review | Not recorded |
-| SCRUM-6 [current scope](issues/scrum-6-migration-recovery-design.md) | Implemented on Android, uncommitted; sign-off blockers F1 to F3 fixed, [other findings](security/scrum-5-6-review/FINDINGS.md) open; ticket not closed |
+| SCRUM-6 [current scope](issues/scrum-6-migration-recovery-design.md) | Implemented on Android and committed to `main` at `5e623c874388bdf63d7c444922213fd01de4d54e`; F1–F3 fixes included, with F3's cross-process close-during-transaction interleaving still not directly tested; [other findings](security/scrum-5-6-review/FINDINGS.md) remain open; ticket not closed |
 | SCRUM-6 migration orchestration, snapshots, receipts, recovery | Deferred; [ADR 0008](decisions/0008-migration-snapshot-receipt-and-recovery.md) design baseline only |
 | API 24/25 runtime verification | Not run; gap accepted by the owner on 29 December 2026 |
 | SCRUM-6 human security review | Outstanding; [review package](security/scrum-5-6-review/README.md) prepared |

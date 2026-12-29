@@ -1,8 +1,8 @@
 # SCRUM-6: scope and deferred migration recovery
 
 - **Scope decided by owner:** 29 December 2026
-- **Implementation for this scope:** Complete on Android with the sign-off blockers F1 to F3 fixed, uncommitted. [Other findings](../security/scrum-5-6-review/FINDINGS.md) remain open
-- **Ticket closure:** Not ready. Human security review is outstanding, and this scope defers work the original review expected
+- **Implementation for this scope:** Committed on `main` at [`5e623c874388bdf63d7c444922213fd01de4d54e`](https://github.com/IamAbhi20/universal-memory/commit/5e623c874388bdf63d7c444922213fd01de4d54e). F1–F3 fixes are included; F3's cross-process close-during-transaction interleaving is not directly covered by a cross-process regression test. [Other findings](../security/scrum-5-6-review/FINDINGS.md) remain open.
+- **Ticket closure:** Not ready. Independent human security review is outstanding, and this scope defers work the original review expected.
 
 The deliverable provides locking, version classification and migration building blocks. **It does not provide production migration or recovery.**
 

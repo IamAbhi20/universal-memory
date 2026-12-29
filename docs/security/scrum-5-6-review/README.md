@@ -4,7 +4,7 @@
 - **Prepared:** 29 December 2026, by an AI assistant that also wrote part of the code. Treat its findings as input, not as an independent opinion.
 - **Findings:** all 19 have a disposition. The three original high-severity blockers are fixed; open items are F11 to F14, F17 and F18, and F5 stays partly resolved until SCRUM-7 finalizes the key contract.
 - **Not run:** the code has not been tested on API 24/25.
-- **Code state:** uncommitted changes on `b228acf`. [reviewed-files.sha256](reviewed-files.sha256) identifies the exact files.
+- **Code state:** committed on `main` at [`5e623c874388bdf63d7c444922213fd01de4d54e`](https://github.com/IamAbhi20/universal-memory/commit/5e623c874388bdf63d7c444922213fd01de4d54e). The [reviewed-files.sha256](reviewed-files.sha256) manifest identifies the files covered by the prepared review package. The package is still awaiting independent human review.
 
 Start with [FINDINGS.md](FINDINGS.md). It has the reviewer checklist, open questions and sign-off form.
 
@@ -72,9 +72,11 @@ Also in scope: the debug worker in `androidApp/src/debug`, both Gradle build fil
 
 ## Fixed-commit review procedure
 
-1. The owner reviews the diff and authorizes a commit.
-2. Commit the reviewed files to a review branch.
-3. On a clean checkout, record `git rev-parse HEAD` and run `shasum -a 256 -c docs/security/scrum-5-6-review/reviewed-files.sha256`. A mismatch means the code changed after this package was prepared; regenerate the list and rerun the affected checks.
-4. Rerun the device, host, lint and release checks from that commit and archive the logs.
-5. Review `git diff b228acf..<commit>` for SCRUM-6 and the API 24/25 fix. **SCRUM-5 was committed before any recorded security review, so also read the listed files in full.**
-6. Complete the sign-off form with the full commit hash. The sign-off covers that commit only; any later source or build change needs a delta review.
+The implementation and security fixes are already committed to `main`; no additional implementation commit or review branch is required to begin the review.
+
+1. Check that the intended review target is `5e623c874388bdf63d7c444922213fd01de4d54e` (the SCRUM-6 commit). If `main` has advanced, identify and include intervening changes in the review scope rather than silently reviewing a different tree.
+2. Use a clean checkout of that exact commit. Record `git rev-parse HEAD` and run `shasum -a 256 -c docs/security/scrum-5-6-review/reviewed-files.sha256`. If any hash differs, stop and establish why; update the manifest only after confirming the reviewed file set, then rerun affected checks.
+3. Rerun the device, host, lint and release checks from the clean checkout and archive the commands, environment, timestamps and exit statuses. The archived device/host/lint/release evidence was produced from the pre-commit working tree; no post-commit clean-checkout rerun is currently recorded.
+4. Review `git diff b228acf..5e623c874388bdf63d7c444922213fd01de4d54e` for SCRUM-6 and the API 24/25 compatibility change. **SCRUM-5 was committed before any recorded security review, so also read the SCRUM-5 persistence and build files in full.**
+5. Pay particular attention to F3's residual cross-process interleaving gap, F5's dependency on the SCRUM-7 key contract, and the outstanding findings listed in [FINDINGS.md](FINDINGS.md). API 24/25 runtime verification was explicitly skipped and is not a pass.
+6. The independent human reviewer completes the sign-off form with the full commit hash and records each finding's disposition. Sign-off applies only to that exact commit; later source or build changes require a delta review.

@@ -2,7 +2,7 @@
 
 Lifecycle locking, migration primitives and schema-version classification for the Android SQLCipher adapter.
 
-**Status: automated checks pass for [the current scope](../../../issues/scrum-6-migration-recovery-design.md); validation is not complete.** Production migration, snapshots, receipts and recovery are not implemented, so nothing here is evidence for them. All runs used an uncommitted working tree on top of `b228acf`, supplied test keys and synthetic data.
+**Status: automated checks pass for [the current scope](../../../issues/scrum-6-migration-recovery-design.md); validation is not complete.** Production migration, snapshots, receipts and recovery are not implemented, so nothing here is evidence for them. The validation runs were produced from a working tree based on `b228acf` immediately before the source changes were committed as `5e623c874388bdf63d7c444922213fd01de4d54e`; they used supplied test keys and synthetic data. A clean-checkout post-commit rerun is not recorded.
 
 ## Current: after the security fixes
 
@@ -67,6 +67,10 @@ All logs are original command output. Only the repository path, home path and ho
 | [Environment](logs/environment.txt) | Host, Java, Gradle and SDK versions |
 
 The fresh runs include a comment-only change to `DatabaseLifecycleCoordinator.kt` made after the device suite. All 82 compiled `androidMain` classes were byte-identical before and after it, so the device results still applied at that point. The later security fixes ended that.
+
+## GitHub CI status
+
+No push-triggered GitHub Actions workflow run or commit status was returned for `5e623c874388bdf63d7c444922213fd01de4d54e`. Treat the archived local Gradle evidence as the available automated validation; do not describe GitHub CI as passing.
 
 ## Not verified
 
