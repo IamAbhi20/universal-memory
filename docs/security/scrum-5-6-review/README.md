@@ -1,10 +1,10 @@
 # Security review package: SCRUM-5 and SCRUM-6
 
-- **Status: prepared for independent human review. Not reviewed and not approved.**
+- **Status: prepared for independent Antigravity AI security review. Review not yet performed; no verdict or owner acceptance is recorded.**
 - **Prepared:** 29 December 2026, by an AI assistant that also wrote part of the code. Treat its findings as input, not as an independent opinion.
 - **Findings:** all 19 have a disposition. The three original high-severity blockers are fixed; open items are F11 to F14, F17 and F18, and F5 stays partly resolved until SCRUM-7 finalizes the key contract.
 - **Not run:** the code has not been tested on API 24/25.
-- **Code state:** committed on `main` at [`5e623c874388bdf63d7c444922213fd01de4d54e`](https://github.com/IamAbhi20/universal-memory/commit/5e623c874388bdf63d7c444922213fd01de4d54e). The [reviewed-files.sha256](reviewed-files.sha256) manifest identifies the files covered by the prepared review package. The package is still awaiting independent human review.
+- **Code state:** committed on `main` at [`5e623c874388bdf63d7c444922213fd01de4d54e`](https://github.com/IamAbhi20/universal-memory/commit/5e623c874388bdf63d7c444922213fd01de4d54e). The [reviewed-files.sha256](reviewed-files.sha256) manifest identifies the files covered by the prepared review package. The package is awaiting the independent Antigravity review described below.
 
 Start with [FINDINGS.md](FINDINGS.md). It has the reviewer checklist, open questions and sign-off form.
 
@@ -70,7 +70,7 @@ Also in scope: the debug worker in `androidApp/src/debug`, both Gradle build fil
 - [Packaging check](packaging-check.sh.txt), [release configuration check](release-config-check.sh.txt) and [API level scan](api-level-scan.py.txt) scripts
 - [Superseded SCRUM-6 patches](../../history/scrum-6-patches/README.md)
 
-## Fixed-commit review procedure
+## Fixed-commit Antigravity review procedure
 
 The implementation and security fixes are already committed to `main`; no additional implementation commit or review branch is required to begin the review.
 
@@ -79,4 +79,6 @@ The implementation and security fixes are already committed to `main`; no additi
 3. Rerun the device, host, lint and release checks from the clean checkout and archive the commands, environment, timestamps and exit statuses. The archived device/host/lint/release evidence was produced from the pre-commit working tree; no post-commit clean-checkout rerun is currently recorded.
 4. Review `git diff b228acf..5e623c874388bdf63d7c444922213fd01de4d54e` for SCRUM-6 and the API 24/25 compatibility change. **SCRUM-5 was committed before any recorded security review, so also read the SCRUM-5 persistence and build files in full.**
 5. Pay particular attention to F3's residual cross-process interleaving gap, F5's dependency on the SCRUM-7 key contract, and the outstanding findings listed in [FINDINGS.md](FINDINGS.md). API 24/25 runtime verification was explicitly skipped and is not a pass.
-6. The independent human reviewer completes the sign-off form with the full commit hash and records each finding's disposition. Sign-off applies only to that exact commit; later source or build changes require a delta review.
+6. Run Antigravity in a separate, fresh review session with read-only access to a clean checkout. Do not let it edit files, apply fixes, create commits, push changes or update Jira. Require it to inspect the implementation itself, not merely this package or prior AI findings.
+7. Require a written report tied to the full reviewed commit hash. For every finding, record evidence (file and line), severity, preconditions, impact, exploit/failure scenario, confidence, remediation and a regression test. It must independently assess F1–F19, identify new findings, challenge claimed fixes, and distinguish source inspection from tests actually rerun. It must not infer a pass from documentation.
+8. The owner reviews the report and records accepted, rejected or deferred findings and any explicit risk acceptance. Antigravity's verdict is an AI assessment, not human sign-off, certification or a guarantee. A later source/build change requires a delta review against the new exact commit.
