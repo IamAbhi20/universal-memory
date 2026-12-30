@@ -2,11 +2,25 @@
 
 Lifecycle locking, migration primitives and schema-version classification for the Android SQLCipher adapter.
 
-**Status: automated checks pass for [the current scope](../../../issues/scrum-6-migration-recovery-design.md); validation is not complete.** Production migration, snapshots, receipts and recovery are not implemented, so nothing here is evidence for them. The validation runs were produced from a working tree based on `b228acf` immediately before the source changes were committed as `5e623c874388bdf63d7c444922213fd01de4d54e`; they used supplied test keys and synthetic data. A clean-checkout post-commit rerun is not recorded.
+**Status: automated checks pass for [the current scope](../../../issues/scrum-6-migration-recovery-design.md); validation is not complete.** Production migration, snapshots, receipts and recovery are not implemented, so nothing here is evidence for them. The 29 December runs were produced from a working tree based on `b228acf` immediately before the source changes were committed as `5e623c874388bdf63d7c444922213fd01de4d54e`; they used supplied test keys and synthetic data. The 30 December run used the working tree on top of `4121449`, with the close-failure follow-up uncommitted. A clean-checkout post-commit rerun is not recorded.
 
-## Current: after the security fixes
+## Current: after the close-failure follow-up
 
-Fixes for the [security findings](../../../security/scrum-5-6-review/FINDINGS.md) changed the adapter, so earlier device results no longer cover the current code.
+The follow-up to [finding F3](../../../security/scrum-5-6-review/FINDINGS.md) changed the adapter and coordinator, so the 29 December results no longer cover the current code. The [hash manifest](../../../security/scrum-5-6-review/reviewed-files.sha256) identifies the tested files.
+
+| Check, 30 December 2026 | State | Result |
+|---|---|---|
+| `Pixel_10_Pro` emulator, API 36, 16 KB, debug | Passed | 105 tests: 101 passed, 4 skipped, 0 failed ([XML](2026-12-30-close-failure-fixes/pixel10pro-avd-api36-16kb-105tests.xml)) |
+| Xiaomi `M2101K6P`, API 31, 4 KB, debug | Passed | 105 tests: 101 passed, 4 skipped, 0 failed ([XML](2026-12-30-close-failure-fixes/xiaomi-m2101k6p-api31-4kb-105tests.xml)) |
+| API 24 and 25 | **NOT RUN** | Accepted gap |
+| Host tests | Passed | 32 passed ([XML](2026-12-30-close-failure-fixes/host-test-xml/)) |
+| Lint, debug | Passed | 0 errors, 8 warnings |
+| Release isolation | Passed | Same command as above |
+| 16 KB alignment and API scan | Passed | [Log](2026-12-30-close-failure-fixes/packaging.log), exit status 0 |
+
+One command produced the device, host, lint and isolation results ([full log](2026-12-30-close-failure-fixes/full-suite.log), exit status 0). It also listed the iOS simulator tests, which Gradle reused from an earlier run; they do not touch SQLCipher. The skipped tests are the same four listed below. The checks with fixes disabled and with a wrong checksum were not repeated.
+
+## After the first security fixes (historical)
 
 | Check, 29 December 2026 | State | Result |
 |---|---|---|

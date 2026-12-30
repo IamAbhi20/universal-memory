@@ -192,8 +192,12 @@ class DatabaseLifecycleCoordinatorTest {
             assertEquals(0, coordinator.activeSessionCount())
 
             finishDrain.countDown()
-            assertIs<DatabaseMigrationStartResult.Acquired>(migration!!.get(5, TimeUnit.SECONDS)).lease.markValidated()
-            assertEquals(DatabaseLifecycleState.READY, coordinator.state())
+            val migrationResult = migration!!.get(5, TimeUnit.SECONDS)
+            assertEquals(
+                DatabaseMigrationRejection.LIFECYCLE_INVARIANT_VIOLATED,
+                assertIs<DatabaseMigrationStartResult.Rejected>(migrationResult).reason,
+            )
+            assertEquals(DatabaseLifecycleState.QUARANTINED, coordinator.state())
         } finally {
             finishDrain.countDown()
             executor.shutdownNow()
@@ -228,6 +232,118 @@ class DatabaseLifecycleCoordinatorTest {
 
         assertEquals(DatabaseLifecycleState.QUARANTINED, coordinator.state())
         assertIs<DatabaseLifecycleOpenResult.Rejected>(coordinator.openSession { FakeSession() })
+    }
+
+    @Test
+    fun deferredCloseFailureQuarantinesCoordinatorWithoutPrematureDrain() {
+        val coordinator = newCoordinator()
+        var completion: ((Throwable?) -> Unit)? = null
+        val delegate = object : EncryptedDatabaseSession by FakeSession(), CloseCompletionAwareSession {
+            override fun closeWithCompletion(onComplete: (Throwable?) -> Unit) {
+                completion = onComplete
+            }
+        }
+        val managed = assertIs<DatabaseLifecycleOpenResult.Opened>(
+            coordinator.openSession { delegate },
+        ).session
+
+        managed.close()
+        assertEquals(1, coordinator.activeSessionCount())
+        assertEquals(DatabaseLifecycleState.READY, coordinator.state())
+
+        completion!!.invoke(IllegalStateException("injected deferred close failure"))
+
+        assertEquals(0, coordinator.activeSessionCount())
+        assertEquals(DatabaseLifecycleState.QUARANTINED, coordinator.state())
+        assertIs<DatabaseLifecycleOpenResult.Rejected>(coordinator.openSession { FakeSession() })
+        assertIs<DatabaseMigrationStartResult.Rejected>(coordinator.beginMigration())
+    }
+
+    @Test
+    fun closeFailureReportedOnAnotherThreadIsThrownByExactlyOneClose() {
+        for (duringClose in listOf(true, false)) {
+            val failure = IllegalStateException("injected close failure")
+            var completion: ((Throwable?) -> Unit)? = null
+            val reportElsewhere = { Thread { completion!!(failure) }.apply { start(); join(5_000) } }
+            val coordinator = newCoordinator()
+            val managed = assertIs<DatabaseLifecycleOpenResult.Opened>(
+                coordinator.openSession {
+                    object : EncryptedDatabaseSession by FakeSession(), CloseCompletionAwareSession {
+                        override fun closeWithCompletion(onComplete: (Throwable?) -> Unit) {
+                            completion = onComplete
+                            if (duringClose) reportElsewhere()
+                        }
+                    }
+                },
+            ).session
+
+            if (!duringClose) {
+                managed.close()
+                assertEquals(1, coordinator.activeSessionCount())
+                reportElsewhere()
+            }
+            assertSame(failure, assertFailsWith<IllegalStateException> { managed.close() })
+            repeat(3) { managed.close() }
+            completion!!(failure)
+            managed.close()
+            assertEquals(0, coordinator.activeSessionCount())
+            assertEquals(DatabaseLifecycleState.QUARANTINED, coordinator.state())
+        }
+    }
+
+    @Test
+    fun errorThrownAfterCompletionIsStillReported() {
+        val failure = IllegalStateException("thrown after completion")
+        val coordinator = newCoordinator()
+        val managed = assertIs<DatabaseLifecycleOpenResult.Opened>(
+            coordinator.openSession {
+                object : EncryptedDatabaseSession by FakeSession(), CloseCompletionAwareSession {
+                    override fun closeWithCompletion(onComplete: (Throwable?) -> Unit) {
+                        onComplete(null)
+                        throw failure
+                    }
+                }
+            },
+        ).session
+        assertSame(failure, assertFailsWith<IllegalStateException> { managed.close() })
+        managed.close()
+        assertEquals(0, coordinator.activeSessionCount())
+    }
+
+    @Test
+    fun concurrentManagedClosesDeliverARacingFailureToExactlyOneCaller() {
+        val executor = Executors.newCachedThreadPool()
+        try {
+            repeat(200) {
+                val start = CountDownLatch(1)
+                var reporter: Future<*>? = null
+                val coordinator = newCoordinator()
+                val managed = assertIs<DatabaseLifecycleOpenResult.Opened>(
+                    coordinator.openSession {
+                        object : EncryptedDatabaseSession by FakeSession(), CloseCompletionAwareSession {
+                            override fun closeWithCompletion(onComplete: (Throwable?) -> Unit) {
+                                reporter = executor.submit { onComplete(IllegalStateException("injected")) }
+                            }
+                        }
+                    },
+                ).session
+                val closes = (1..4).map {
+                    executor.submit<Int> {
+                        start.await()
+                        if (runCatching { managed.close() }.isFailure) 1 else 0
+                    }
+                }
+                start.countDown()
+                val thrown = closes.sumOf { it.get(5, TimeUnit.SECONDS) }
+                reporter!!.get(5, TimeUnit.SECONDS)
+                val thrownLater = if (runCatching { managed.close() }.isFailure) 1 else 0
+                assertEquals(1, thrown + thrownLater)
+                managed.close()
+                assertEquals(DatabaseLifecycleState.QUARANTINED, coordinator.state())
+            }
+        } finally {
+            executor.shutdownNow()
+        }
     }
 
     @Test

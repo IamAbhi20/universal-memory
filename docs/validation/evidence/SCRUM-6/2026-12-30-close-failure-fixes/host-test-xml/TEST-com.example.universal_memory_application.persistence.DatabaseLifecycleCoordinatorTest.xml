@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.universal_memory_application.persistence.DatabaseLifecycleCoordinatorTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-29T20:49:13.376Z" hostname="<host>" time="0.091">
+  <properties/>
+  <testcase name="closeFailureReportedOnAnotherThreadIsThrownByExactlyOneClose" classname="com.example.universal_memory_application.persistence.DatabaseLifecycleCoordinatorTest" time="0.034"/>
+  <testcase name="sessionOpenedDuringAMigrationRequestIsClosedAndItsCloseFailureReported" classname="com.example.universal_memory_application.persistence.DatabaseLifecycleCoordinatorTest" time="0.006"/>
+  <testcase name="openFailureRestoresClosedStateAndDoesNotLeakSessionRegistration" classname="com.example.universal_memory_application.persistence.DatabaseLifecycleCoordinatorTest" time="0.002"/>
+  <testcase name="coordinatorIsBoundToOneValidDatabaseName" classname="com.example.universal_memory_application.persistence.DatabaseLifecycleCoordinatorTest" time="0.002"/>
+  <testcase name="coordinatorStartsClosedAndManagedSessionMovesItToReady" classname="com.example.universal_memory_application.persistence.DatabaseLifecycleCoordinatorTest" time="0.0"/>
+  <testcase name="drainAndLockFailuresPropagateAndLeaveTheCoordinatorUsable" classname="com.example.universal_memory_application.persistence.DatabaseLifecycleCoordinatorTest" time="0.001"/>
+  <testcase name="concurrentManagedClosesDeliverARacingFailureToExactlyOneCaller" classname="com.example.universal_memory_application.persistence.DatabaseLifecycleCoordinatorTest" time="0.039"/>
+  <testcase name="closingUnvalidatedMigrationLeaseQuarantinesDatabaseAndKeepsNewSessionsBlocked" classname="com.example.universal_memory_application.persistence.DatabaseLifecycleCoordinatorTest" time="0.001"/>
+  <testcase name="deferredCloseFailureQuarantinesCoordinatorWithoutPrematureDrain" classname="com.example.universal_memory_application.persistence.DatabaseLifecycleCoordinatorTest" time="0.001"/>
+  <testcase name="errorThrownAfterCompletionIsStillReported" classname="com.example.universal_memory_application.persistence.DatabaseLifecycleCoordinatorTest" time="0.001"/>
+  <testcase name="lockContentionAbortsMigrationWithoutChangingDatabaseLifecycleToMigrating" classname="com.example.universal_memory_application.persistence.DatabaseLifecycleCoordinatorTest" time="0.001"/>
+  <testcase name="migrationDoesNotAcquireOsLockUntilActiveSessionsDrain" classname="com.example.universal_memory_application.persistence.DatabaseLifecycleCoordinatorTest" time="0.0"/>
+  <testcase name="migrationBarrierRejectsNewSessionsUntilValidationCompletes" classname="com.example.universal_memory_application.persistence.DatabaseLifecycleCoordinatorTest" time="0.0"/>
+  <testcase name="migrationLeaseCompletesExactlyOnce" classname="com.example.universal_memory_application.persistence.DatabaseLifecycleCoordinatorTest" time="0.0"/>
+  <testcase name="lockReleaseFailureQuarantinesEvenAValidatedMigration" classname="com.example.universal_memory_application.persistence.DatabaseLifecycleCoordinatorTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

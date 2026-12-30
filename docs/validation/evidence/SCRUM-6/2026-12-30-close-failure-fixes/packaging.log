@@ -1,0 +1,29 @@
+== androidApp/build/outputs/apk/debug/androidApp-debug.apk
+653000922eb33e44e69428579e1dc8f5818e5f0a475108b42dff50a3e0a7879d  androidApp/build/outputs/apk/debug/androidApp-debug.apk
+zipalign exit=0
+lib/arm64-v8a/libandroidx.graphics.path.so PT_LOAD align ['0x4000'] OK
+lib/arm64-v8a/libsqlcipher.so PT_LOAD align ['0x4000'] OK
+lib/armeabi-v7a/libandroidx.graphics.path.so PT_LOAD align ['0x4000'] OK
+lib/armeabi-v7a/libsqlcipher.so PT_LOAD align ['0x4000'] OK
+lib/x86/libandroidx.graphics.path.so PT_LOAD align ['0x4000'] OK
+lib/x86/libsqlcipher.so PT_LOAD align ['0x4000'] OK
+lib/x86_64/libandroidx.graphics.path.so PT_LOAD align ['0x4000'] OK
+lib/x86_64/libsqlcipher.so PT_LOAD align ['0x4000'] OK
+== androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
+27852f3f816cace4f1c4ccc956e26e75177c9511fc2d40f759567e8cec2b7ddf  androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
+zipalign exit=0
+lib/arm64-v8a/libandroidx.graphics.path.so PT_LOAD align ['0x4000'] OK
+lib/arm64-v8a/libsqlcipher.so PT_LOAD align ['0x4000'] OK
+lib/armeabi-v7a/libandroidx.graphics.path.so PT_LOAD align ['0x4000'] OK
+lib/armeabi-v7a/libsqlcipher.so PT_LOAD align ['0x4000'] OK
+lib/x86/libandroidx.graphics.path.so PT_LOAD align ['0x4000'] OK
+lib/x86/libsqlcipher.so PT_LOAD align ['0x4000'] OK
+lib/x86_64/libandroidx.graphics.path.so PT_LOAD align ['0x4000'] OK
+lib/x86_64/libsqlcipher.so PT_LOAD align ['0x4000'] OK
+== API levels above 24
+shared/build/classes/kotlin/android/main 95 classes 1878 refs; above API 24: 0
+androidApp/build/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes 15 classes 506 refs; above API 24: 3
+   ('PublicationWorkerBase', 'android/content/pm/PackageInfo', 'signingInfo', 28)
+   ('PublicationWorkerBase', 'android/content/pm/SigningInfo', '', 28)
+   ('PublicationWorkerBase', 'android/content/pm/SigningInfo', 'getApkContentsSigners()[Landroid/content/pm/Signature;', 28)
+exit status: 0

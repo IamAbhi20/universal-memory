@@ -124,6 +124,7 @@ internal class DatabaseLifecycleCoordinator(
                 lifecycleState = DatabaseLifecycleState.READY
             }
             if (lifecycleState != DatabaseLifecycleState.READY || migrationRequested) {
+                activeSessions += 1
                 lifecycleState
             } else {
                 activeSessions += 1
@@ -131,8 +132,7 @@ internal class DatabaseLifecycleCoordinator(
             }
         }
         if (rejectedState != null) {
-            val closeFailure = runCatching { delegate.close() }.exceptionOrNull()
-            return DatabaseLifecycleOpenResult.Rejected(rejectedState, closeFailure)
+            return DatabaseLifecycleOpenResult.Rejected(rejectedState, DelegateClose(delegate).closeAndTakeFailure())
         }
 
         return DatabaseLifecycleOpenResult.Opened(ManagedSession(delegate))
@@ -211,6 +211,60 @@ internal class DatabaseLifecycleCoordinator(
         return DatabaseMigrationStartResult.Acquired(DatabaseMigrationLease(this, lifecycleLock))
     }
 
+    /**
+     * Closes one delegate session once. Its completion may arrive on another thread, during the close
+     * request or later, so all bookkeeping is guarded by the coordinator [monitor].
+     */
+    private inner class DelegateClose(private val delegate: EncryptedDatabaseSession) {
+        private var requested = false
+        private var completed = false
+        private var undeliveredFailure: Throwable? = null
+
+        /** Returns a close failure to exactly one caller: the first to ask after it is reported. */
+        fun closeAndTakeFailure(): Throwable? {
+            val firstRequest = synchronized(monitor) { !requested.also { requested = true } }
+            if (firstRequest) requestClose()
+            return synchronized(monitor) { undeliveredFailure.also { undeliveredFailure = null } }
+        }
+
+        /** The delegate is never called while the monitor is held. */
+        private fun requestClose() {
+            try {
+                if (delegate is CloseCompletionAwareSession) {
+                    delegate.closeWithCompletion(::complete)
+                } else {
+                    delegate.close()
+                    complete(null)
+                }
+            } catch (error: Throwable) {
+                synchronized(monitor) {
+                    complete(error)
+                    // Still report it if the delegate had already announced completion.
+                    undeliveredFailure = error
+                }
+            }
+        }
+
+        private fun complete(failure: Throwable?) = synchronized(monitor) {
+            if (!completed) {
+                completed = true
+                undeliveredFailure = failure
+                completeSessionClose(failure)
+            }
+        }
+    }
+
+    private fun completeSessionClose(failure: Throwable?) {
+        synchronized(monitor) {
+            check(activeSessions > 0) { "Managed session count underflow" }
+            activeSessions -= 1
+            if (failure != null) {
+                lifecycleState = DatabaseLifecycleState.QUARANTINED
+                migrationRequested = true
+            }
+        }
+    }
+
     private fun finishMigration(lock: DatabaseLifecycleLock, validated: Boolean) {
         try {
             lock.close()
@@ -239,6 +293,7 @@ internal class DatabaseLifecycleCoordinator(
         private val delegate: EncryptedDatabaseSession,
     ) : EncryptedDatabaseSession {
         private val closed = AtomicBoolean(false)
+        private val delegateClose = DelegateClose(delegate)
 
         override fun writeProbe(value: String) {
             check(!closed.get()) { "Session is closed" }
@@ -255,16 +310,10 @@ internal class DatabaseLifecycleCoordinator(
             delegate.rollbackProbe(value)
         }
 
+        /** A failure reported after this returns is thrown by the next call instead. */
         override fun close() {
-            if (!closed.compareAndSet(false, true)) return
-            try {
-                delegate.close()
-            } finally {
-                synchronized(monitor) {
-                    check(activeSessions > 0) { "Managed session count underflow" }
-                    activeSessions -= 1
-                }
-            }
+            closed.set(true)
+            delegateClose.closeAndTakeFailure()?.let { throw it }
         }
     }
 

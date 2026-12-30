@@ -168,6 +168,14 @@ internal interface EncryptedDatabaseSession : Closeable {
 }
 
 /**
+ * Optional completion contract for sessions whose close may be deferred until in-flight
+ * operations finish. The callback is invoked exactly once for each call, outside internal locks.
+ */
+internal interface CloseCompletionAwareSession {
+    fun closeWithCompletion(onComplete: (Throwable?) -> Unit)
+}
+
+/**
  * Android-only SQLCipher adapter. Probe methods are internal test support.
  *
  * SQLCipher returns from close() while another thread still holds a connection. The session lease
@@ -177,12 +185,19 @@ internal interface EncryptedDatabaseSession : Closeable {
 internal class SqlCipherDatabase private constructor(
     private val database: SQLiteDatabase,
     private val sessionLease: DatabaseLifecycleLock? = null,
-) : EncryptedDatabaseSession, DatabaseMigrationScope {
+) : EncryptedDatabaseSession, DatabaseMigrationScope, CloseCompletionAwareSession {
+    private enum class CloseState { OPEN, CLOSE_REQUESTED, RELEASING, CLOSED, CLOSE_FAILED }
+
     private val monitor = Any()
     private val operationDepthByThread = HashMap<Thread, Int>()
-    private var closeRequested = false
-    private var resourcesReleased = false
-    private var deferredCloseFailure: Throwable? = null
+    private var closeState = CloseState.OPEN
+
+    /** Terminal outcome, reported to every completion callback. Never cleared. */
+    private var closeFailure: Throwable? = null
+    private val closeCompletions = mutableListOf<(Throwable?) -> Unit>()
+
+    /** The same failure until one [close] call takes it to throw. Set once, with [closeFailure]. */
+    private var undeliveredCloseFailure: Throwable? = null
 
     override fun writeProbe(value: String) = operation {
         database.execSQL("INSERT OR REPLACE INTO scr5_probe(id, value) VALUES(1, ?)", arrayOf(value))
@@ -267,18 +282,54 @@ internal class SqlCipherDatabase private constructor(
 
     /**
      * Refuses new operations, then closes as soon as none is running. If work is still running on
-     * return, its lease is still held. A failure to close later is thrown by the next [close] call.
+     * return, its lease is still held.
+     *
+     * Every callback receives the terminal outcome, including callbacks registered after a failure.
+     * That does not use up the failure, which the next [close] call still throws.
+     */
+    override fun closeWithCompletion(onComplete: (Throwable?) -> Unit) {
+        var release = false
+        var completed = false
+        var terminalFailure: Throwable? = null
+        synchronized(monitor) {
+            when (closeState) {
+                CloseState.CLOSED -> completed = true
+                CloseState.CLOSE_FAILED -> {
+                    completed = true
+                    terminalFailure = closeFailure
+                }
+                CloseState.OPEN -> {
+                    closeCompletions += onComplete
+                    closeState = CloseState.CLOSE_REQUESTED
+                    if (operationDepthByThread.isEmpty()) {
+                        closeState = CloseState.RELEASING
+                        release = true
+                    }
+                }
+                CloseState.CLOSE_REQUESTED -> {
+                    closeCompletions += onComplete
+                    if (operationDepthByThread.isEmpty()) {
+                        closeState = CloseState.RELEASING
+                        release = true
+                    }
+                }
+                CloseState.RELEASING -> closeCompletions += onComplete
+            }
+        }
+        if (completed) runCatching { onComplete(terminalFailure) }
+        else if (release) releaseResourcesAndComplete()
+    }
+
+    /**
+     * Closes like [closeWithCompletion]. Exactly one [close] call throws a cleanup failure: the first
+     * to check after it happens, whether during this call or later on another thread.
      */
     override fun close() {
-        val release = synchronized(monitor) {
-            closeRequested = true
-            deferredCloseFailure?.let { failure ->
-                deferredCloseFailure = null
-                throw failure
-            }
-            shouldReleaseNow()
+        closeWithCompletion {}
+        val failure = synchronized(monitor) {
+            undeliveredCloseFailure.also { undeliveredCloseFailure = null }
         }
-        if (release) releaseResources()
+        failure?.let { throw it }
     }
 
     /** A thread already inside an operation may nest others, so a transaction can always finish. */
@@ -286,7 +337,7 @@ internal class SqlCipherDatabase private constructor(
         val thread = Thread.currentThread()
         synchronized(monitor) {
             val depth = operationDepthByThread[thread] ?: 0
-            check(depth > 0 || !closeRequested) { "Session is closed" }
+            check(depth > 0 || closeState == CloseState.OPEN) { "Session is closed" }
             operationDepthByThread[thread] = depth + 1
         }
         try {
@@ -295,29 +346,42 @@ internal class SqlCipherDatabase private constructor(
             val release = synchronized(monitor) {
                 val depth = operationDepthByThread.getValue(thread) - 1
                 if (depth == 0) operationDepthByThread.remove(thread) else operationDepthByThread[thread] = depth
-                shouldReleaseNow()
+                if (closeState == CloseState.CLOSE_REQUESTED && operationDepthByThread.isEmpty()) {
+                    closeState = CloseState.RELEASING
+                    true
+                } else false
             }
             if (release) {
-                // The operation has its own outcome, which a close failure must not replace.
-                runCatching { releaseResources() }.onFailure { synchronized(monitor) { deferredCloseFailure = it } }
+                releaseResourcesAndComplete()
             }
         }
     }
 
-    /** Call with [monitor] held. True exactly once, when close was requested and all work has ended. */
-    private fun shouldReleaseNow(): Boolean {
-        if (!closeRequested || resourcesReleased || operationDepthByThread.isNotEmpty()) return false
-        resourcesReleased = true
-        return true
-    }
-
-    private fun releaseResources() {
+    /**
+     * If SQLCipher close fails, retain the lifecycle lease. Releasing the cross-process barrier
+     * without a successful close would violate fail-closed behavior; process exit releases the OS lock.
+     */
+    private fun releaseResourcesAndComplete() {
         var failure: Throwable? = null
-        try { database.close() } catch (error: Throwable) { failure = error }
-        try { sessionLease?.close() } catch (error: Throwable) {
-            if (failure == null) failure = error else failure!!.addSuppressed(error)
+        try {
+            database.close()
+        } catch (error: Throwable) {
+            failure = error
         }
-        failure?.let { throw it }
+        if (failure == null) {
+            try {
+                sessionLease?.close()
+            } catch (error: Throwable) {
+                failure = error
+            }
+        }
+        val callbacks = synchronized(monitor) {
+            closeFailure = failure
+            undeliveredCloseFailure = failure
+            closeState = if (failure == null) CloseState.CLOSED else CloseState.CLOSE_FAILED
+            closeCompletions.toList().also { closeCompletions.clear() }
+        }
+        callbacks.forEach { callback -> runCatching { callback(failure) } }
     }
 
     internal fun enableWalForTesting() {
